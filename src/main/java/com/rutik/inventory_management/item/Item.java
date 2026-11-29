@@ -21,5 +21,4 @@ public class Item { // making class default cuz dto's can handle
     private Category category;
     private BigDecimal price;
     private String sku;
-
 }
