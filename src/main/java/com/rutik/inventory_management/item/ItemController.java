@@ -15,25 +15,26 @@ public class ItemController {
 
     @PostMapping("/add")
     public void addItem(@RequestBody ItemRequestDTO item){
-        itemService.addItem(item);
-    }
-
-    @PutMapping("/update/{id}")
-    public void updateItem(@PathVariable int id,@RequestBody ItemRequestDTO item){
-        itemService.updateItemById(id, item);
+        itemService.add(item);
     }
 
     @GetMapping("/get/{id}")
-    public ItemResponseDTO getItem(@PathVariable Integer id){
-        return itemService.getItemById(id);
+    public ItemResponseDTO getItem(@PathVariable long id){
+        return itemService.getById(id);
     }
+
     @GetMapping("/getall")
     public List<ItemResponseDTO> getAll(){
-        return itemService.getAllItems();
+        return itemService.getAll();
+    }
+
+    @PutMapping("/update/{id}")
+    public void updateItem(@PathVariable long id,@RequestBody ItemRequestDTO item){
+        itemService.update(id, item);
     }
 
     @DeleteMapping("/delete/{id}")
-    public void deleteItem(@PathVariable int id){
-        itemService.deleteItemById(id);
+    public void deleteItem(@PathVariable long id){
+        itemService.deleteById(id);
     }
 }

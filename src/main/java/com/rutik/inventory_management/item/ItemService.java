@@ -1,9 +1,11 @@
 package com.rutik.inventory_management.item;
 
 import com.rutik.inventory_management.exception.ItemException;
+import com.rutik.inventory_management.item.exception.ItemNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ItemService {
@@ -14,39 +16,59 @@ public class ItemService {
         repo = itemRepo;
     }
 
-    public void addItem(ItemRequestDTO itemRequestDTO){
-        repo.addItem(toItem(itemRequestDTO));
+    public void add(ItemRequestDTO itemRequestDTO){
+        repo.save(toItem(itemRequestDTO));
     }
-    public void updateItemById(int id, ItemRequestDTO item){
-        repo.updateItemById(id, toItem(item));
-    }
-    public ItemResponseDTO getItemById(int id){
-        Item item = repo.getItemById(id);
-        if(item == null){
-            throw new ItemException("Item not found with id :"+id);
-        }
+
+    public ItemResponseDTO getById(long id){
+        Item item = repo.findById(id)
+                .orElseThrow(
+                        () -> new ItemException("No item found with id : " + id)
+                );
+
         return toItemResponseDTO(item);
     }
-    public void deleteItemById(int id){
-        repo.deleteItemById(id);
-    }
-    public List<ItemResponseDTO> getAllItems(){
-        return repo.getAllItems().stream()
+
+    public List<ItemResponseDTO> getAll(){
+        return repo.findAll()
+                .stream()
                 .map(item -> toItemResponseDTO(item))
                 .toList();
     }
 
-    public int getItemIdBySku(String sku){
-        if(sku == null){
-            throw new IllegalArgumentException("sku cannot be null");
+    public void update(long id, ItemRequestDTO itemReq){
+        //fetch existing item
+        Item existingItem = repo.getItemByItemId(id);
+
+        if(existingItem == null){
+            throw new ItemNotFoundException("No item found with id : "+id);
         }
-        if(sku.isEmpty()){
-            throw new IllegalArgumentException("sku cannot be empty");
-        }
-        int id = repo.getItemIdBySku(sku);
-        return id;
+
+        //updating parameters
+        existingItem.setName(itemReq.name());
+        existingItem.setCategory(itemReq.category());
+        existingItem.setPrice(itemReq.price());
+        existingItem.setSku(itemReq.sku());
+
+        //saving updated item to repo
+        repo.save(existingItem);
     }
 
+    public void deleteById(long id){
+        //check if item exists
+        if(!repo.existsById(id)){
+            throw new ItemNotFoundException("No item found with id : "+id);
+        }
+        //delete safely
+        repo.deleteById(id);
+    }
+
+    public ItemResponseDTO getItemIdBySku(String sku){
+        Item item = repo.getItemBySku(sku);
+        return toItemResponseDTO(item);
+    }
+
+    // helper method to convert item req to item
     private Item toItem(ItemRequestDTO itemRequestDTO){
         return new Item(
                 itemRequestDTO.name(),
@@ -56,6 +78,7 @@ public class ItemService {
         );
     }
 
+    // helper method to convert item to response
     private ItemResponseDTO toItemResponseDTO(Item item){
         return new ItemResponseDTO(
                 item.getId(),
