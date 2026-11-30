@@ -1,39 +1,65 @@
 package com.rutik.inventory_management.shelf;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.rutik.inventory_management.shelf.dto.ShelfRequest;
+import com.rutik.inventory_management.shelf.dto.ShelfResponse;
+import com.rutik.inventory_management.shelf.exception.ShelfNotFoundException;
+
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
 public class ShelfService {
-    @Autowired
     private ShelfRepo shelfRepo;
 
-    public void add(Shelf shelf){
-        shelfRepo.add(shelf);
+    public ShelfService(ShelfRepo shelfRepo){
+        this.shelfRepo = shelfRepo;
     }
 
-    public Shelf get(int id){
-        return shelfRepo.get(id);
+    public ShelfResponse add(ShelfRequest request){
+        Shelf savedShelf = shelfRepo.save(toShelf(request));
+        return toShelfResponse(savedShelf);
     }
-    public void set(int id, Shelf shelf){
-        shelfRepo.set(id, shelf);
+
+    public ShelfResponse getById(int id){
+        Shelf shelf = shelfRepo.findById(id).orElseThrow(
+                () -> new ShelfNotFoundException("No shelf found with id "+id)
+        );
+
+        return toShelfResponse(shelf);
+    }
+
+    public List<ShelfResponse> getAll(){
+        return shelfRepo.findAll().stream()
+                .map(this::toShelfResponse).toList();
+    }
+
+
+    public void update(int id, ShelfRequest shelfRequest){
+        if(shelfRepo.existsById(id)){
+            shelfRepo.save(toShelf(shelfRequest));
+        } else {
+            throw new ShelfNotFoundException("No shelf found with id = "+id);
+        }
     }
 
     public void delete(int id){
-        shelfRepo.delete(id);
+        Shelf shelf = shelfRepo.findById(id).orElseThrow(
+                () -> new ShelfNotFoundException("No shelf found with id = "+id)
+        );
+        shelfRepo.delete(shelf);
     }
 
-    public List<Shelf> getAll(){
-        return shelfRepo.getAll();
+    //helper method to convert shelfReq to shelf
+    private Shelf toShelf(ShelfRequest req){
+        return new Shelf(req.name(),req.capacity());
     }
-
-    public int getShelfIdByName(String name) {
-        return shelfRepo.getShelfIdByName(name);
-    }
-
-    public int getMaxCapacity(int shelfId) {
-        return shelfRepo.getMaxCapacityOfShelf(shelfId);
+    //helper method to convert shelf to response
+    private ShelfResponse toShelfResponse(Shelf shelf){
+        return new ShelfResponse(
+                shelf.getShelfId(),
+                shelf.getShelfName(),
+                shelf.getMaxCapacity()
+        );
     }
 }

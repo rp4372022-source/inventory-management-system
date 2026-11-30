@@ -1,6 +1,8 @@
 package com.rutik.inventory_management.shelf;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.rutik.inventory_management.shelf.dto.ShelfRequest;
+import com.rutik.inventory_management.shelf.dto.ShelfResponse;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -8,23 +10,25 @@ import java.util.List;
 @RestController
 @RequestMapping("/shelf")
 public class ShelfController {
-    @Autowired
-    ShelfService shelfService;
+    private ShelfService shelfService;
+
+    public ShelfController(ShelfService shelfService){
+        this.shelfService = shelfService;
+    }
 
     @PostMapping("/add")
-    public void add(@RequestBody Shelf shelf){
-        System.out.println(shelf);
-        shelfService.add(shelf);
+    public void add(@RequestBody ShelfRequest request){
+        shelfService.add(request);
     }
 
     @GetMapping("/get/{id}")
-    public Shelf get(@PathVariable int id){
-        return shelfService.get(id);
+    public ShelfResponse get(@PathVariable int id){
+        return shelfService.getById(id);
     }
 
     @PutMapping("/set/{id}")
-    public void set(@PathVariable int id, @RequestBody Shelf shelf){
-        shelfService.set(id, shelf);
+    public void set(@PathVariable int id, @RequestBody ShelfRequest request){
+        shelfService.update(id, request);
     }
 
     @DeleteMapping("/delete/{id}")
@@ -33,7 +37,7 @@ public class ShelfController {
     }
 
     @GetMapping("/getall")
-    public List<Shelf> getAll(){
+    public List<ShelfResponse> getAll(){
         return shelfService.getAll();
     }
 }

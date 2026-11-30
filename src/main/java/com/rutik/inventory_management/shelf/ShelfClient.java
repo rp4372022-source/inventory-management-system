@@ -1,5 +1,6 @@
 package com.rutik.inventory_management.shelf;
 
+// we dont need this class we have req and res separately
 public class ShelfClient {
     private String name;
     private int available_slots;
