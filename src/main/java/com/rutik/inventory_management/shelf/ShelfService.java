@@ -4,6 +4,8 @@ import com.rutik.inventory_management.shelf.dto.ShelfRequest;
 import com.rutik.inventory_management.shelf.dto.ShelfResponse;
 import com.rutik.inventory_management.shelf.exception.ShelfNotFoundException;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -61,5 +63,9 @@ public class ShelfService {
                 shelf.getShelfName(),
                 shelf.getMaxCapacity()
         );
+    }
+
+    public boolean verifyShelf(Integer id) {
+        return shelfRepo.existsById(id);
     }
 }

@@ -19,7 +19,7 @@ public class ItemController {
     }
 
     @GetMapping("/get/{id}")
-    public ItemResponseDTO getItem(@PathVariable long id){
+    public ItemResponseDTO getItem(@PathVariable Integer id){
         return itemService.getById(id);
     }
 
@@ -34,7 +34,7 @@ public class ItemController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public void deleteItem(@PathVariable long id){
+    public void deleteItem(@PathVariable int id){
         itemService.deleteById(id);
     }
 }

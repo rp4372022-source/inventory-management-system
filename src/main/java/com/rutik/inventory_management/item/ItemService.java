@@ -16,17 +16,20 @@ public class ItemService {
         repo = itemRepo;
     }
 
-    public void add(ItemRequestDTO itemRequestDTO){
-        repo.save(toItem(itemRequestDTO));
+    public ItemResponseDTO add(ItemRequestDTO itemRequestDTO){
+        return toItemResponseDTO(repo.save(toItem(itemRequestDTO)));
     }
 
-    public ItemResponseDTO getById(long id){
-        Item item = repo.findById(id)
-                .orElseThrow(
-                        () -> new ItemException("No item found with id : " + id)
-                );
+    public ItemResponseDTO getById(Integer id){
+        Item item = repo.findById(id).orElseThrow(
+                () -> new ItemException("No item found with id : " + id)
+        );
 
         return toItemResponseDTO(item);
+    }
+
+    public ItemResponseDTO getItemBySku(String sku){
+        return toItemResponseDTO(repo.getItemBySku(sku));
     }
 
     public List<ItemResponseDTO> getAll(){
@@ -54,18 +57,13 @@ public class ItemService {
         repo.save(existingItem);
     }
 
-    public void deleteById(long id){
+    public void deleteById(int id){
         //check if item exists
         if(!repo.existsById(id)){
             throw new ItemNotFoundException("No item found with id : "+id);
         }
         //delete safely
         repo.deleteById(id);
-    }
-
-    public ItemResponseDTO getItemIdBySku(String sku){
-        Item item = repo.getItemBySku(sku);
-        return toItemResponseDTO(item);
     }
 
     // helper method to convert item req to item
@@ -87,5 +85,9 @@ public class ItemService {
                 item.getPrice(),
                 item.getSku()
         );
+    }
+
+    public boolean verifyItem(Integer id) {
+        return repo.existsById(id);
     }
 }

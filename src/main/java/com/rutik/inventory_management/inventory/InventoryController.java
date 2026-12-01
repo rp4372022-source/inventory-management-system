@@ -15,17 +15,17 @@ public class InventoryController {
     }
 
     @PostMapping("/add")
-    public void add(@Valid @RequestBody AddNewItemToShelfRequest request){
+    public void add(@Valid @RequestBody InventoryRequest request){
         inventoryService.add(request);
     }
 
     @GetMapping("/get/{id}")
-    public Inventory get(@PathVariable int id){
+    public InventoryResponse get(@PathVariable int id){
         return inventoryService.get(id);
     }
 
     @PutMapping("/set/{id}")
-    public void set(@Valid @PathVariable int id, @Valid @RequestBody Inventory inventory){
+    public void set(@Valid @PathVariable int id, @Valid @RequestBody InventoryRequest inventory){
         inventoryService.set(id, inventory);
     }
 
@@ -35,7 +35,7 @@ public class InventoryController {
     }
 
     @GetMapping("/getall")
-    public List<InventoryResponseDTO> getAll(){
+    public List<InventoryResponse> getAll(){
         return inventoryService.getAll();
     }
 }

@@ -1,6 +1,6 @@
 package com.rutik.inventory_management.inventory;
 
-public record InventoryResponseDTO(
+public record InventoryResponse(
         int inventoryId,
         int shelfId,
         String shelfName,
