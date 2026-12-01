@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "items")
-class Item { // making class default cuz dto's can handle
+public class Item { // making class default cuz dto's can handle
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id; //changed from int to Integer so it can be null and can catch if not present
     private String name;

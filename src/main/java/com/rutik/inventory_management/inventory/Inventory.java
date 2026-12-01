@@ -1,55 +1,28 @@
 package com.rutik.inventory_management.inventory;
 
+import com.rutik.inventory_management.item.Item;
+import com.rutik.inventory_management.shelf.Shelf;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
 public class Inventory {
-    private int inventoryId;
-    private int shelfId;
-    private int itemId;
-    private int itemQuantity;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer inventoryId; //helps jpa to differenciate btn null and 0
 
-    public Inventory(){}
+    @ManyToOne(fetch = FetchType.LAZY,optional = false)
+    @JoinColumn(name="shelf_id",nullable = false)
+    private Shelf shelf;
 
-    public Inventory(int shelfId, int itemId, int quantity) {
-        this.shelfId = shelfId;
-        this.itemId = itemId;
-        this.itemQuantity = quantity;
-    }
+    @ManyToOne(fetch = FetchType.LAZY,optional = false)
+    @JoinColumn(name="item_id",nullable = false)
+    private Item item;
 
-    public Inventory(int inventoryId, int shelfId, int itemId, int quantity) {
-        this.inventoryId = inventoryId;
-        this.shelfId = shelfId;
-        this.itemId = itemId;
-        this.itemQuantity = quantity;
-    }
-
-    public int getInventoryId() {
-        return inventoryId;
-    }
-
-    public void setInventoryId(int inventoryId) {
-        this.inventoryId = inventoryId;
-    }
-
-    public int getShelfId() {
-        return shelfId;
-    }
-
-    public void setShelfId(int shelfId) {
-        this.shelfId = shelfId;
-    }
-
-    public int getItemId() {
-        return itemId;
-    }
-
-    public void setItemId(int itemId) {
-        this.itemId = itemId;
-    }
-
-    public int getItemQuantity() {
-        return itemQuantity;
-    }
-
-    public void setItemQuantity(int quantity) {
-        this.itemQuantity = quantity;
-    }
+    private Integer itemQuantity;
 }
