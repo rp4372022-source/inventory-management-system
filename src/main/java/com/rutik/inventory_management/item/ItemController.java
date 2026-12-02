@@ -14,22 +14,22 @@ public class ItemController {
     }
 
     @PostMapping("/add")
-    public void addItem(@RequestBody ItemRequestDTO item){
+    public void addItem(@RequestBody ItemRequest item){
         itemService.add(item);
     }
 
     @GetMapping("/get/{id}")
-    public ItemResponseDTO getItem(@PathVariable Integer id){
+    public ItemResponse getItem(@PathVariable Integer id){
         return itemService.getById(id);
     }
 
     @GetMapping("/getall")
-    public List<ItemResponseDTO> getAll(){
+    public List<ItemResponse> getAll(){
         return itemService.getAll();
     }
 
     @PutMapping("/update/{id}")
-    public void updateItem(@PathVariable long id,@RequestBody ItemRequestDTO item){
+    public void updateItem(@PathVariable long id,@RequestBody ItemRequest item){
         itemService.update(id, item);
     }
 
