@@ -35,13 +35,11 @@ public class ItemService {
                 .toList();
     }
 
-    public void update(long id, ItemRequest itemReq){
+    public void update(Integer id, ItemRequest itemReq){
         //fetch existing item
-        Item existingItem = repo.getItemById(id);
-
-        if(existingItem == null){
-            throw new ItemNotFoundException("No item found with id : "+id);
-        }
+        Item existingItem = repo.findById(id).orElseThrow(
+                () -> new ItemNotFoundException("No item found with id : "+id)
+        );
 
         //updating parameters
         existingItem.setName(itemReq.name());
