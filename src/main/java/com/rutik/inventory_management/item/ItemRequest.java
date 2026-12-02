@@ -6,7 +6,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 import java.math.BigDecimal;
 
-public record ItemRequestDTO( //request by user
+public record ItemRequest( //request by user
     @NotBlank(message = "Item name cannot be null")
     String name,
 
