@@ -1,6 +1,5 @@
 package com.rutik.inventory_management.shelf;
 
-import com.rutik.inventory_management.item.ItemResponseDTO;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
