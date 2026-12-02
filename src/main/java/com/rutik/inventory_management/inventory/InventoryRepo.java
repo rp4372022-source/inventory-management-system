@@ -9,5 +9,5 @@ import java.util.List;
 
 @Repository
 public interface InventoryRepo extends JpaRepository<Inventory, Integer> {
-    List<Inventory> findByShelfId(Integer shelfId);
+    List<Inventory> findByShelf_id(Integer shelfId);
 }

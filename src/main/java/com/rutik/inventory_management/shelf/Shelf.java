@@ -14,7 +14,8 @@ import java.util.List;
 public class Shelf {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int shelfId;
+    @Column(name = "shelf_id")
+    private int Id;
     private String shelfName;
 //    private List<ItemResponseDTO> shelfItems;
     private int maxCapacity;

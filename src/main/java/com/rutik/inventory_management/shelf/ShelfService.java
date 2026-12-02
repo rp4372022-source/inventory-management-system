@@ -1,5 +1,7 @@
 package com.rutik.inventory_management.shelf;
 
+import com.rutik.inventory_management.item.Item;
+import com.rutik.inventory_management.item.exception.ItemNotFoundException;
 import com.rutik.inventory_management.shelf.dto.ShelfRequest;
 import com.rutik.inventory_management.shelf.dto.ShelfResponse;
 import com.rutik.inventory_management.shelf.exception.ShelfNotFoundException;
@@ -59,7 +61,7 @@ public class ShelfService {
     //helper method to convert shelf to response
     private ShelfResponse toShelfResponse(Shelf shelf){
         return new ShelfResponse(
-                shelf.getShelfId(),
+                shelf.getId(),
                 shelf.getShelfName(),
                 shelf.getMaxCapacity()
         );
@@ -67,5 +69,12 @@ public class ShelfService {
 
     public boolean verifyShelf(Integer id) {
         return shelfRepo.existsById(id);
+    }
+
+    public Shelf getShelfReference(int id){
+        if(!shelfRepo.existsById(id)){
+            throw new ShelfNotFoundException("No shelf found with id : "+id);
+        }
+        return shelfRepo.getReferenceById(id);
     }
 }

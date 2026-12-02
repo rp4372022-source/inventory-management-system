@@ -22,5 +22,5 @@ public record InventoryRequest(
 
         @NotNull(message = "quantity cannot be null")
         @PositiveOrZero(message = "quantity must be greater or equal to zero")
-        int quantity
+        int itemQuantity
 ) {}

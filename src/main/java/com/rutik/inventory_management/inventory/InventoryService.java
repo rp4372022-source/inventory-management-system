@@ -3,7 +3,7 @@ package com.rutik.inventory_management.inventory;
 import com.rutik.inventory_management.inventory.exception.CapacityExceededException;
 import com.rutik.inventory_management.inventory.exception.InventoryNotFoundException;
 import com.rutik.inventory_management.item.Item;
-import com.rutik.inventory_management.item.ItemResponseDTO;
+import com.rutik.inventory_management.item.ItemResponse;
 import com.rutik.inventory_management.item.ItemService;
 import com.rutik.inventory_management.shelf.Shelf;
 import com.rutik.inventory_management.shelf.ShelfService;
@@ -29,43 +29,40 @@ public class InventoryService {
     @Transactional //ensures all or nothing, something goes wrong entire transaction get roll back
     public void add(InventoryRequest request) {
 
-        ItemResponseDTO itemResponse = itemService.getById(request.itemId());
-        ShelfResponse shelfResponse = shelfService.getById(request.shelfId());
+        Item item = itemService.getItemReference(request.itemId());
+        Shelf shelf = shelfService.getShelfReference(request.shelfId());
 
-        List<Inventory> currentInventory = inventoryRepo.findByShelfId(request.shelfId());
+        List<Inventory> currentInventory = inventoryRepo.findByShelf_id(request.shelfId());
 
-        int currentAcquiredSpace  = currentInventory.stream().
-                filter(e -> Objects.equals(e.getShelf().getShelfId(),request.shelfId()))
+        int currentAcquiredSpace  = currentInventory.stream()
                 .mapToInt(Inventory::getItemQuantity)
                 .sum();
 
-        int newQuantity = currentAcquiredSpace+request.quantity();
-
-        if(newQuantity > shelfResponse.maxCapacity()){
+        if( currentAcquiredSpace+request.itemQuantity() > shelf.getMaxCapacity()){
             throw new CapacityExceededException("Not enough space for new quantity");
         }
 
-        //checking if inventory with specific product already exist in inventory
-        Item newItem = new Item();
-        newItem.setName(itemResponse.name());
-        newItem.setCategory(itemResponse.category());
-        newItem.setId(itemResponse.id());
-        newItem.setPrice(itemResponse.price());
-
-        Shelf existingShelf = new Shelf();
-        existingShelf.setShelfId(shelfResponse.id());
-        existingShelf.setShelfName(shelfResponse.name());
-        existingShelf.setMaxCapacity(shelfResponse.maxCapacity());
+        //get the item quantity
+        int currentItemQuantity  = currentInventory.stream()
+                .filter(i -> Objects.equals(i.getItem().getId(),request.itemId()))
+                .mapToInt(Inventory::getItemQuantity)
+                .findFirst()
+                .orElse(0);
 
         Inventory inventory = currentInventory.stream()
                 .filter(e -> Objects.equals(e.getItem().getId(), request.itemId()))
                 .findFirst()
                 .orElseGet( () -> {
                     Inventory i = new Inventory();
-                    i.setItem(newItem);
-                    i.setShelf(existingShelf);
+                    i.setItem(item);
+                    i.setShelf(shelf);
+                    i.setItemQuantity(0);
                     return i;
                 });
+
+        inventory.setItemQuantity(currentItemQuantity+request.itemQuantity());
+
+        inventoryRepo.save(inventory);
     }
 
     public InventoryResponse get(int id){
@@ -80,7 +77,7 @@ public class InventoryService {
                 new InventoryNotFoundException("No inventory found with id"+id)
         );
 
-        ItemResponseDTO itemResponse = itemService.getById(request.itemId());
+        ItemResponse itemResponse = itemService.getById(request.itemId());
         Item newItem = new Item();
         newItem.setName(itemResponse.name());
         newItem.setCategory(itemResponse.category());
@@ -91,7 +88,7 @@ public class InventoryService {
 
         ShelfResponse shelfResponse = shelfService.getById(id);
         Shelf existingShelf = new Shelf();
-        existingShelf.setShelfId(shelfResponse.id());
+        existingShelf.setId(shelfResponse.id());
         existingShelf.setShelfName(shelfResponse.name());
         existingShelf.setMaxCapacity(shelfResponse.maxCapacity());
 
@@ -101,6 +98,7 @@ public class InventoryService {
     public void delete(int id){
         inventoryRepo.deleteById(id);
     }
+
     public List<InventoryResponse> getAll(){
         return inventoryRepo.findAll().stream()
                 .map(this::toInventoryResponse)
@@ -110,7 +108,7 @@ public class InventoryService {
     private InventoryResponse toInventoryResponse(Inventory inventory){
         return new InventoryResponse(
               inventory.getInventoryId(),
-              inventory.getShelf().getShelfId(),
+              inventory.getShelf().getId(),
               inventory.getShelf().getShelfName(),
               inventory.getItem().getId(),
               inventory.getItem().getSku(),

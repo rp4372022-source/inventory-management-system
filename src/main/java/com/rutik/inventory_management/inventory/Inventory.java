@@ -24,5 +24,6 @@ public class Inventory {
     @JoinColumn(name="item_id",nullable = false)
     private Item item;
 
+    @Column(name = "item_quantity")
     private Integer itemQuantity;
 }

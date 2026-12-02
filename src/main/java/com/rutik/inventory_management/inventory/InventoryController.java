@@ -8,7 +8,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/inventory")
 public class InventoryController {
-    private final InventoryService inventoryService;
+    private InventoryService inventoryService;
 
     InventoryController(InventoryService inventoryService){
         this.inventoryService = inventoryService;
