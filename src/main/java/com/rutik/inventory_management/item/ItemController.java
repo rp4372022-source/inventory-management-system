@@ -29,12 +29,12 @@ public class ItemController {
     }
 
     @PutMapping("/update/{id}")
-    public void updateItem(@PathVariable long id,@RequestBody ItemRequest item){
+    public void updateItem(@PathVariable Integer id,@RequestBody ItemRequest item){
         itemService.update(id, item);
     }
 
     @DeleteMapping("/delete/{id}")
-    public void deleteItem(@PathVariable int id){
+    public void deleteItem(@PathVariable Integer id){
         itemService.deleteById(id);
     }
 }
