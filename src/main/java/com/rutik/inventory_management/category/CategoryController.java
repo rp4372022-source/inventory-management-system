@@ -23,7 +23,7 @@ public class CategoryController {
     }
 
     @GetMapping("/get/{id}")
-    public ResponseEntity<CategoryResponse> get(@Valid @PathVariable Long id){
+    public ResponseEntity<CategoryResponse> get(@Valid @PathVariable Integer id){
         return ResponseEntity.status(HttpStatus.OK).body(service.get(id));
     }
 
@@ -33,12 +33,12 @@ public class CategoryController {
     }
 
     @PutMapping("/set/{id}")
-    public ResponseEntity<CategoryResponse> update(@Valid @PathVariable Long id,@Valid @RequestBody CategoryRequest request){
+    public ResponseEntity<CategoryResponse> update(@Valid @PathVariable Integer id,@Valid @RequestBody CategoryRequest request){
         return ResponseEntity.status(HttpStatus.OK).body(service.update(id, request));
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<CategoryResponse> delete(@Valid @PathVariable Long id){
+    public ResponseEntity<CategoryResponse> delete(@Valid @PathVariable Integer id){
         return ResponseEntity.status(HttpStatus.OK).body(service.delete(id));
     }
 }

@@ -65,34 +65,25 @@ public class InventoryService {
         inventoryRepo.save(inventory);
     }
 
-    public InventoryResponse get(int id){
+    public InventoryResponse get(Integer id){
         Inventory inventory = inventoryRepo.findById(id).orElseThrow( () ->
                 new InventoryNotFoundException("No inventory found with id : "+id)
         );
         return toInventoryResponse(inventory);
     }
 
-    public void set(int id,InventoryRequest request){
+    public void update(int id,InventoryRequest request){
         Inventory inventory = inventoryRepo.findById(id).orElseThrow( () ->
                 new InventoryNotFoundException("No inventory found with id"+id)
         );
-
-        ItemResponse itemResponse = itemService.getById(request.itemId());
-        Item newItem = new Item();
-        newItem.setName(itemResponse.name());
-        newItem.setCategory(itemResponse.category());
-        newItem.setId(itemResponse.id());
-        newItem.setPrice(itemResponse.price());
-
-        inventory.setItem(newItem);
-
-        ShelfResponse shelfResponse = shelfService.getById(id);
-        Shelf existingShelf = new Shelf();
-        existingShelf.setId(shelfResponse.id());
-        existingShelf.setShelfName(shelfResponse.name());
-        existingShelf.setMaxCapacity(shelfResponse.maxCapacity());
-
-        inventory.setShelf(existingShelf);
+        //verify the quantity
+        Shelf existingshelf = shelfService.getShelfById(request.shelfId());
+        if(inventory.getItemQuantity() + request.itemQuantity() > existingshelf.getMaxCapacity()) {
+            throw new CapacityExceededException("Not enough space for new quantity");
+        }
+        //update quantity
+        inventory.setItemQuantity(inventory.getItemQuantity()+request.itemQuantity());
+        inventoryRepo.save(inventory);
 
     }
     public void delete(int id){
@@ -107,13 +98,15 @@ public class InventoryService {
 
     private InventoryResponse toInventoryResponse(Inventory inventory){
         return new InventoryResponse(
-              inventory.getInventoryId(),
-              inventory.getShelf().getId(),
-              inventory.getShelf().getShelfName(),
-              inventory.getItem().getId(),
-              inventory.getItem().getSku(),
-              inventory.getItem().getName(),
-              inventory.getItemQuantity()
+                inventory.getInventoryId(),
+                inventory.getShelf().getId(),
+                inventory.getShelf().getShelfName(),
+                inventory.getItem().getId(),
+                inventory.getItem().getSku(),
+                inventory.getItem().getName(),
+                inventory.getItemQuantity(),
+                inventory.getItem().getCategory().getId(),
+                inventory.getItem().getCategory().getName()
         );
     }
 }

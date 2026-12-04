@@ -10,8 +10,9 @@ public record ItemRequest( //request by user
     @NotBlank(message = "Item name cannot be null")
     String name,
 
-    @NotNull(message = "category cannot be null")
-    Category category,
+    @NotNull(message = "category id cannot be null")
+    @PositiveOrZero(message = "category id cannot be negative")
+    Integer categoryId,
 
     @NotNull(message = "price cannot be null")
     @PositiveOrZero(message = "price cannot be negative")

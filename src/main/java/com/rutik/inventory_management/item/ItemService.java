@@ -1,5 +1,6 @@
 package com.rutik.inventory_management.item;
 
+import com.rutik.inventory_management.category.CategoryService;
 import com.rutik.inventory_management.exception.ItemException;
 import com.rutik.inventory_management.item.exception.ItemNotFoundException;
 import org.springframework.stereotype.Service;
@@ -10,13 +11,15 @@ import java.util.List;
 public class ItemService {
 
     private final ItemRepo repo;
+    private final CategoryService categoryService;
 
-    public ItemService(ItemRepo itemRepo){
+    public ItemService(ItemRepo itemRepo, CategoryService categoryService){
         repo = itemRepo;
+        this.categoryService = categoryService;
     }
 
-    public ItemResponse add(ItemRequest itemRequestDTO){
-        return toItemResponse(repo.save(toItem(itemRequestDTO)));
+    public ItemResponse add(ItemRequest request){
+        return toItemResponse(repo.save(toItem(request)));
     }
 
     public ItemResponse getById(Integer id){
@@ -30,7 +33,6 @@ public class ItemService {
     public List<ItemResponse> getAll(){
         return repo.findAll()
                 .stream()
-//                .map(item -> toItemResponse(item))
                 .map(this::toItemResponse)
                 .toList();
     }
@@ -43,7 +45,7 @@ public class ItemService {
 
         //updating parameters
         existingItem.setName(itemReq.name());
-        existingItem.setCategory(itemReq.category());
+        existingItem.setCategory(categoryService.getReference(itemReq.categoryId()));
         existingItem.setPrice(itemReq.price());
         existingItem.setSku(itemReq.sku());
 
@@ -61,12 +63,12 @@ public class ItemService {
     }
 
     // helper method to convert item req to item
-    public Item toItem(ItemRequest itemRequestDTO){
+    public Item toItem(ItemRequest request){
         return new Item(
-                itemRequestDTO.name(),
-                itemRequestDTO.category(),
-                itemRequestDTO.price(),
-                itemRequestDTO.sku()
+                request.name(),
+                categoryService.getReference(request.categoryId()),
+                request.price(),
+                request.sku()
         );
     }
 
@@ -75,13 +77,14 @@ public class ItemService {
         return new ItemResponse(
                 item.getId(),
                 item.getName(),
-                item.getCategory(),
+                item.getCategory().getId(),
+                item.getCategory().getName(),
                 item.getPrice(),
                 item.getSku()
         );
     }
 
-    public Item getItemReference(int id){
+    public Item getItemReference(Integer id){
         if(!repo.existsById(id)){
             throw new ItemNotFoundException("No item found with id : "+id);
         }

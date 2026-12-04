@@ -26,7 +26,7 @@ public class InventoryController {
 
     @PutMapping("/set/{id}")
     public void set(@Valid @PathVariable int id, @Valid @RequestBody InventoryRequest inventory){
-        inventoryService.set(id, inventory);
+        inventoryService.update(id, inventory);
     }
 
     @DeleteMapping("/delete/{id}")

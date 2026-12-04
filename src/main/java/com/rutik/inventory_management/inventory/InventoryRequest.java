@@ -2,13 +2,9 @@ package com.rutik.inventory_management.inventory;
 
 //request DTO
 
-import com.rutik.inventory_management.item.Category;
-import com.rutik.inventory_management.item.Item;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
-import java.math.BigDecimal;
 
 //above java 17 we can use record for sending immutable data
 public record InventoryRequest(

@@ -5,7 +5,8 @@ import java.math.BigDecimal;
 public record ItemResponse (
     Integer id,
     String name,
-    Category category,
+    Integer categoryId,
+    String categoryName,
     BigDecimal price,
     String sku
 ){ }

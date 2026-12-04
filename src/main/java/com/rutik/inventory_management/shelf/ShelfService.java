@@ -77,4 +77,10 @@ public class ShelfService {
         }
         return shelfRepo.getReferenceById(id);
     }
+
+    public Shelf getShelfById(Integer id) {
+        return shelfRepo.findById(id).orElseThrow(
+                () -> new ShelfNotFoundException("No shelf found with id : "+id)
+        );
+    }
 }
