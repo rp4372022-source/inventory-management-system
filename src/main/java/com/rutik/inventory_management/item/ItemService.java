@@ -2,8 +2,10 @@ package com.rutik.inventory_management.item;
 
 import com.rutik.inventory_management.category.CategoryService;
 import com.rutik.inventory_management.exception.ItemException;
+import com.rutik.inventory_management.item.exception.ItemAlreadyExistsException;
 import com.rutik.inventory_management.item.exception.ItemNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -18,7 +20,11 @@ public class ItemService {
         this.categoryService = categoryService;
     }
 
+    @Transactional
     public ItemResponse add(ItemRequest request){
+        if(repo.existsBySku(request.sku())){
+            throw new ItemAlreadyExistsException("Item found with same sku :" +request.sku());
+        }
         return toItemResponse(repo.save(toItem(request)));
     }
 
@@ -37,7 +43,8 @@ public class ItemService {
                 .toList();
     }
 
-    public void update(Integer id, ItemRequest itemReq){
+    @Transactional
+    public ItemResponse update(Integer id, ItemRequest itemReq){
         //fetch existing item
         Item existingItem = repo.findById(id).orElseThrow(
                 () -> new ItemNotFoundException("No item found with id : "+id)
@@ -50,16 +57,17 @@ public class ItemService {
         existingItem.setSku(itemReq.sku());
 
         //saving updated item to repo
-        repo.save(existingItem);
+        return toItemResponse(repo.save(existingItem));
     }
 
-    public void deleteById(int id){
-        //check if item exists
-        if(!repo.existsById(id)){
-            throw new ItemNotFoundException("No item found with id : "+id);
-        }
-        //delete safely
+    @Transactional
+    public ItemResponse deleteById(int id){
+        Item deletedItem = repo.findById(id).orElseThrow(
+                () -> new ItemNotFoundException("No item found with id : "+id)
+        );
+
         repo.deleteById(id);
+        return toItemResponse(deletedItem);
     }
 
     // helper method to convert item req to item
