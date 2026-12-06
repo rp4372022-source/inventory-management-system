@@ -1,5 +1,8 @@
 package com.rutik.inventory_management.item;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,27 +17,27 @@ public class ItemController {
     }
 
     @PostMapping("/add")
-    public void addItem(@RequestBody ItemRequest item){
-        itemService.add(item);
+    public ResponseEntity<ItemResponse> addItem(@Valid @RequestBody ItemRequest request){
+        return ResponseEntity.status(HttpStatus.CREATED).body(itemService.add(request));
     }
 
     @GetMapping("/get/{id}")
-    public ItemResponse getItem(@PathVariable Integer id){
-        return itemService.getById(id);
+    public ResponseEntity<ItemResponse> getItem(@PathVariable Integer id){
+        return ResponseEntity.status(HttpStatus.OK).body(itemService.getById(id));
     }
 
     @GetMapping("/getall")
-    public List<ItemResponse> getAll(){
-        return itemService.getAll();
+    public ResponseEntity<List<ItemResponse>> getAll(){
+        return ResponseEntity.status(HttpStatus.OK).body(itemService.getAll());
     }
 
     @PutMapping("/update/{id}")
-    public void updateItem(@PathVariable Integer id,@RequestBody ItemRequest item){
-        itemService.update(id, item);
+    public ResponseEntity<ItemResponse> updateItem(@PathVariable Integer id,@Valid @RequestBody ItemRequest item){
+        return ResponseEntity.status(HttpStatus.OK).body(itemService.update(id, item));
     }
 
     @DeleteMapping("/delete/{id}")
-    public void deleteItem(@PathVariable Integer id){
-        itemService.deleteById(id);
+    public ResponseEntity<ItemResponse> deleteItem(@PathVariable Integer id){
+        return ResponseEntity.status(HttpStatus.OK).body(itemService.deleteById(id));
     }
 }
