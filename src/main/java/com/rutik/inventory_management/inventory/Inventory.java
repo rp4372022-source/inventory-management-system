@@ -1,7 +1,7 @@
 package com.rutik.inventory_management.inventory;
 
 import com.rutik.inventory_management.item.Item;
-import com.rutik.inventory_management.shelf.Shelf;
+import com.rutik.inventory_management.warehouse.Shelf;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -1,4 +1,4 @@
-package com.rutik.inventory_management.shelf;
+package com.rutik.inventory_management.warehouse;
 
 // we dont need this class we have req and res separately
 public class ShelfClient {

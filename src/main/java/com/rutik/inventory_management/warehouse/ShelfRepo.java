@@ -1,4 +1,4 @@
-package com.rutik.inventory_management.shelf;
+package com.rutik.inventory_management.warehouse;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

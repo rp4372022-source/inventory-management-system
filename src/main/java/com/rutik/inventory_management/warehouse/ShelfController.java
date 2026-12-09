@@ -1,7 +1,7 @@
-package com.rutik.inventory_management.shelf;
+package com.rutik.inventory_management.warehouse;
 
-import com.rutik.inventory_management.shelf.dto.ShelfRequest;
-import com.rutik.inventory_management.shelf.dto.ShelfResponse;
+import com.rutik.inventory_management.warehouse.dto.ShelfRequest;
+import com.rutik.inventory_management.warehouse.dto.ShelfResponse;
 
 import org.springframework.web.bind.annotation.*;
 

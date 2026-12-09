@@ -3,11 +3,9 @@ package com.rutik.inventory_management.inventory;
 import com.rutik.inventory_management.inventory.exception.CapacityExceededException;
 import com.rutik.inventory_management.inventory.exception.InventoryNotFoundException;
 import com.rutik.inventory_management.item.Item;
-import com.rutik.inventory_management.item.ItemResponse;
 import com.rutik.inventory_management.item.ItemService;
-import com.rutik.inventory_management.shelf.Shelf;
-import com.rutik.inventory_management.shelf.ShelfService;
-import com.rutik.inventory_management.shelf.dto.ShelfResponse;
+import com.rutik.inventory_management.warehouse.Shelf;
+import com.rutik.inventory_management.warehouse.ShelfService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

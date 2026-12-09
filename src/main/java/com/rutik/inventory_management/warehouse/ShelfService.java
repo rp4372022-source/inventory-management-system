@@ -1,13 +1,9 @@
-package com.rutik.inventory_management.shelf;
+package com.rutik.inventory_management.warehouse;
 
-import com.rutik.inventory_management.item.Item;
-import com.rutik.inventory_management.item.exception.ItemNotFoundException;
-import com.rutik.inventory_management.shelf.dto.ShelfRequest;
-import com.rutik.inventory_management.shelf.dto.ShelfResponse;
-import com.rutik.inventory_management.shelf.exception.ShelfNotFoundException;
+import com.rutik.inventory_management.warehouse.dto.ShelfRequest;
+import com.rutik.inventory_management.warehouse.dto.ShelfResponse;
+import com.rutik.inventory_management.warehouse.exception.ShelfNotFoundException;
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

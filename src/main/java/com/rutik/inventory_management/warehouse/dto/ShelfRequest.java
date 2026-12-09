@@ -1,4 +1,4 @@
-package com.rutik.inventory_management.shelf.dto;
+package com.rutik.inventory_management.warehouse.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

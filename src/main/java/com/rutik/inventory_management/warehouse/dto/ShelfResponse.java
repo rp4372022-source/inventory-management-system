@@ -1,4 +1,4 @@
-package com.rutik.inventory_management.shelf.dto;
+package com.rutik.inventory_management.warehouse.dto;
 
 public record ShelfResponse (
         int id,
