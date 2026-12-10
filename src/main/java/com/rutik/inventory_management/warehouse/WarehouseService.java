@@ -1,7 +1,6 @@
 package com.rutik.inventory_management.warehouse;
 
 import com.rutik.inventory_management.warehouse.dto.AddWarehouseRequest;
-import com.rutik.inventory_management.warehouse.dto.WarehouseRequest;
 import com.rutik.inventory_management.warehouse.dto.WarehouseResponse;
 import com.rutik.inventory_management.warehouse.exception.WarehouseAlreadyExistException;
 import com.rutik.inventory_management.warehouse.exception.WarehouseNotFoundException;
@@ -77,6 +76,13 @@ public class WarehouseService {
         return new Warehouse(
                 request.name(),
                 request.code()
+        );
+    }
+
+    public Warehouse getReference(Long id) {
+//        return repo.getReferenceById(id); >> it returns lazy loaded proxy, better throw the exception with eger loading
+        return repo.findById(id).orElseThrow(
+                () -> new WarehouseNotFoundException("No warehouse found with id : "+id)
         );
     }
 }

@@ -2,26 +2,28 @@ package com.rutik.inventory_management.warehouse;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
-
-@Entity()
+@NoArgsConstructor
+@Entity
 @Table(name="shelves")
 public class Shelf {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "shelf_id")
     private int Id;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "warehouse_id", nullable = false)
+    private Warehouse warehouse;
     private String shelfName;
-//    private List<ItemResponseDTO> shelfItems;
     private int maxCapacity;
 
-    public Shelf(){}
-
     //for saving shelf to db
-    public Shelf(String shelfName, int maxCapacity) {
+    public Shelf(Warehouse warehouse, String shelfName, int maxCapacity) {
+        this.warehouse = warehouse;
         this.shelfName = shelfName;
         this.maxCapacity = maxCapacity;
     }

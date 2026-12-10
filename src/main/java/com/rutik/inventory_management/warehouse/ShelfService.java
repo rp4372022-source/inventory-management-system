@@ -11,9 +11,11 @@ import java.util.List;
 @Repository
 public class ShelfService {
     private ShelfRepo shelfRepo;
+    private WarehouseService warehouseService;
 
-    public ShelfService(ShelfRepo shelfRepo){
+    public ShelfService(ShelfRepo shelfRepo, WarehouseService warehouseService){
         this.shelfRepo = shelfRepo;
+        this.warehouseService = warehouseService;
     }
 
     public ShelfResponse add(ShelfRequest request){
@@ -52,12 +54,14 @@ public class ShelfService {
 
     //helper method to convert shelfReq to shelf
     private Shelf toShelf(ShelfRequest req){
-        return new Shelf(req.name(),req.capacity());
+        Warehouse warehouse =  warehouseService.getReference(req.warehouseId());
+        return new Shelf(warehouse, req.name(),req.capacity());
     }
     //helper method to convert shelf to response
     private ShelfResponse toShelfResponse(Shelf shelf){
         return new ShelfResponse(
                 shelf.getId(),
+                shelf.getWarehouse().getId(),
                 shelf.getShelfName(),
                 shelf.getMaxCapacity()
         );

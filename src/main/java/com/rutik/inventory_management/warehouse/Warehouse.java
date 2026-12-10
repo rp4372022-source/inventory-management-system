@@ -1,9 +1,6 @@
 package com.rutik.inventory_management.warehouse;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -15,10 +12,13 @@ import lombok.Setter;
 class Warehouse {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name ="warehouse_id")
     Long Id;
 
+    @Column(name = "warehouse_name")
     String name;
 
+    @Column(name = "warehouse_code")
     String code;
 
     Warehouse(String name, String code){
