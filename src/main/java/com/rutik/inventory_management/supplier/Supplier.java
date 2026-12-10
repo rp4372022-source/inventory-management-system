@@ -10,7 +10,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "suppliers")
-class Supplier {
+public class Supplier {
 
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)
