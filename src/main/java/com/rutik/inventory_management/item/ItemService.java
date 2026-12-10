@@ -29,7 +29,7 @@ public class ItemService {
 
     public ItemResponse getById(Integer id){
         Item item = repo.findById(id).orElseThrow(
-                () -> new ItemException("No item found with id : " + id)
+                () -> new ItemNotFoundException("No item found with id : " + id)
         );
 
         return toItemResponse(item);
