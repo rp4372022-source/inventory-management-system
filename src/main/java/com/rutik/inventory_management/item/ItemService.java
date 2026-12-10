@@ -1,7 +1,6 @@
 package com.rutik.inventory_management.item;
 
 import com.rutik.inventory_management.category.CategoryService;
-import com.rutik.inventory_management.exception.ItemException;
 import com.rutik.inventory_management.item.exception.ItemAlreadyExistsException;
 import com.rutik.inventory_management.item.exception.ItemNotFoundException;
 import org.springframework.stereotype.Service;
