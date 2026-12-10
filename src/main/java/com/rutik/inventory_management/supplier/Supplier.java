@@ -9,20 +9,27 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "supplier")
+@Table(name = "suppliers")
 class Supplier {
+
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)
-    Long id;
+    private Long id;
+
     @Column(nullable = false)
-    String name;
+    private String name;
 
-    String address;
-    String contactPerson;
-    String contactNumber;
+    @Column(nullable = false)
+    private String address;
 
-    @Column(name="email",unique = true)
-    String email;
+    @Column(nullable = false)
+    private String contactPerson;
+
+    @Column(nullable = false)
+    private String contactNumber;
+
+    @Column(name="email",nullable = false, unique = true)
+    private String email;
 
     public Supplier(String name, String address, String contactPerson, String contactNumber, String email) {
         this.name = name;
