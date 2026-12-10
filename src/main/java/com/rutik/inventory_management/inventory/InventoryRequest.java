@@ -5,16 +5,15 @@ package com.rutik.inventory_management.inventory;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
-
 //above java 17 we can use record for sending immutable data
 public record InventoryRequest(
         @NotNull(message = "item id cannot be null")
         @PositiveOrZero(message = "item id must be greater or equal to zero")
-        Integer itemId,
+        Long itemId,
 
         @NotNull(message = "shelf id cannot be blank")
         @PositiveOrZero(message = "shelf id cannot be negative")
-        Integer shelfId,
+        Long shelfId,
 
         @NotNull(message = "quantity cannot be null")
         @PositiveOrZero(message = "quantity must be greater or equal to zero")

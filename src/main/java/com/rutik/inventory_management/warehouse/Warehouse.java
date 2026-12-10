@@ -10,16 +10,17 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "warehouses")
-class Warehouse {
+
+public class Warehouse {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long Id;
+    private Long id;
 
     @Column(nullable = false)
-    String name;
+    private String name;
 
     @Column(nullable = false, unique = true)
-    String code;
+    private String code;
 
     //constructure to save it to db
     Warehouse(String name, String code){

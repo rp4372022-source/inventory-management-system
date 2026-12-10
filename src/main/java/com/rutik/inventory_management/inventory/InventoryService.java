@@ -30,10 +30,10 @@ public class InventoryService {
         Item item = itemService.getItemReference(request.itemId());
         Shelf shelf = shelfService.getShelfReference(request.shelfId());
 
-        List<Inventory> currentInventory = inventoryRepo.findByShelf_id(request.shelfId());
+        List<Inventory> currentInventory = inventoryRepo.findByShelf_Id(request.shelfId());
 
         int currentAcquiredSpace  = currentInventory.stream()
-                .mapToInt(Inventory::getItemQuantity)
+                .mapToInt(Inventory::getQuantity)
                 .sum();
 
         if( currentAcquiredSpace+request.itemQuantity() > shelf.getMaxCapacity()){
@@ -43,7 +43,7 @@ public class InventoryService {
         //get the item quantity
         int currentItemQuantity  = currentInventory.stream()
                 .filter(i -> Objects.equals(i.getItem().getId(),request.itemId()))
-                .mapToInt(Inventory::getItemQuantity)
+                .mapToInt(Inventory::getQuantity)
                 .findFirst()
                 .orElse(0);
 
@@ -54,37 +54,37 @@ public class InventoryService {
                     Inventory i = new Inventory();
                     i.setItem(item);
                     i.setShelf(shelf);
-                    i.setItemQuantity(0);
+                    i.setQuantity(0);
                     return i;
                 });
 
-        inventory.setItemQuantity(currentItemQuantity+request.itemQuantity());
+        inventory.setQuantity(currentItemQuantity+request.itemQuantity());
 
         inventoryRepo.save(inventory);
     }
 
-    public InventoryResponse get(Integer id){
+    public InventoryResponse get(Long id){
         Inventory inventory = inventoryRepo.findById(id).orElseThrow( () ->
                 new InventoryNotFoundException("No inventory found with id : "+id)
         );
         return toInventoryResponse(inventory);
     }
 
-    public void update(int id,InventoryRequest request){
+    public void update(Long id,InventoryRequest request){
         Inventory inventory = inventoryRepo.findById(id).orElseThrow( () ->
                 new InventoryNotFoundException("No inventory found with id"+id)
         );
         //verify the quantity
         Shelf existingshelf = shelfService.getShelfById(request.shelfId());
-        if(inventory.getItemQuantity() + request.itemQuantity() > existingshelf.getMaxCapacity()) {
+        if(inventory.getQuantity() + request.itemQuantity() > existingshelf.getMaxCapacity()) {
             throw new CapacityExceededException("Not enough space for new quantity");
         }
         //update quantity
-        inventory.setItemQuantity(inventory.getItemQuantity()+request.itemQuantity());
+        inventory.setQuantity(inventory.getQuantity()+request.itemQuantity());
         inventoryRepo.save(inventory);
 
     }
-    public void delete(int id){
+    public void delete(Long id){
         inventoryRepo.deleteById(id);
     }
 
@@ -96,13 +96,13 @@ public class InventoryService {
 
     private InventoryResponse toInventoryResponse(Inventory inventory){
         return new InventoryResponse(
-                inventory.getInventoryId(),
+                inventory.getId(),
                 inventory.getShelf().getId(),
-                inventory.getShelf().getShelfName(),
+                inventory.getShelf().getName(),
                 inventory.getItem().getId(),
                 inventory.getItem().getSku(),
                 inventory.getItem().getName(),
-                inventory.getItemQuantity(),
+                inventory.getQuantity(),
                 inventory.getItem().getCategory().getId(),
                 inventory.getItem().getCategory().getName()
         );

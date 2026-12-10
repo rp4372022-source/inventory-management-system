@@ -1,7 +1,5 @@
 package com.rutik.inventory_management.category;
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,7 +25,7 @@ public class CategoryService {
         return new CategoryResponse(category.getId(),category.getName());
     }
 
-    public CategoryResponse get(Integer id){
+    public CategoryResponse get(Long id){
         Category category = repo.findById(id).orElseThrow(
                 () -> new CategoryNotFoundException("No category found with id :"+id)
         );
@@ -41,7 +39,7 @@ public class CategoryService {
                 .toList();
     }
 
-    public CategoryResponse update(Integer id, CategoryRequest request){
+    public CategoryResponse update(Long id, CategoryRequest request){
 
         Category category = repo.findById(id).orElseThrow(
                 () -> new CategoryNotFoundException("No category found with id :"+id)
@@ -53,7 +51,7 @@ public class CategoryService {
         return new CategoryResponse(category.getId(), category.getName());
     }
 
-    public CategoryResponse delete(Integer id){
+    public CategoryResponse delete(Long id){
         Category category = repo.findById(id).orElseThrow(
                 () -> new CategoryNotFoundException("No category found with id :"+id)
         );
@@ -61,7 +59,7 @@ public class CategoryService {
         return new CategoryResponse(category.getId(),category.getName());
     }
 
-    public Category getReference(Integer id) {
+    public Category getReference(Long id) {
         return repo.getReferenceById(id);
     }
 

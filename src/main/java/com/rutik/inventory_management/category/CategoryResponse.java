@@ -1,7 +1,7 @@
 package com.rutik.inventory_management.category;
 
 public record CategoryResponse (
-        Integer categoryId,
+        Long categoryId,
         String categoryName
 ){
 }

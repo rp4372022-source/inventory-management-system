@@ -27,7 +27,7 @@ public class ItemService {
         return toItemResponse(repo.save(toItem(request)));
     }
 
-    public ItemResponse getById(Integer id){
+    public ItemResponse getById(Long id){
         Item item = repo.findById(id).orElseThrow(
                 () -> new ItemNotFoundException("No item found with id : " + id)
         );
@@ -43,7 +43,7 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemResponse update(Integer id, ItemRequest itemReq){
+    public ItemResponse update(Long id, ItemRequest itemReq){
         //fetch existing item
         Item existingItem = repo.findById(id).orElseThrow(
                 () -> new ItemNotFoundException("No item found with id : "+id)
@@ -60,7 +60,7 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemResponse deleteById(int id){
+    public ItemResponse deleteById(Long id){
         Item deletedItem = repo.findById(id).orElseThrow(
                 () -> new ItemNotFoundException("No item found with id : "+id)
         );
@@ -91,7 +91,7 @@ public class ItemService {
         );
     }
 
-    public Item getItemReference(Integer id){
+    public Item getItemReference(Long id){
         if(!repo.existsById(id)){
             throw new ItemNotFoundException("No item found with id : "+id);
         }

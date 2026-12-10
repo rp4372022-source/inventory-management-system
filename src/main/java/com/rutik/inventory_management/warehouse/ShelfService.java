@@ -23,7 +23,7 @@ public class ShelfService {
         return toShelfResponse(savedShelf);
     }
 
-    public ShelfResponse getById(int id){
+    public ShelfResponse getById(Long id){
         Shelf shelf = shelfRepo.findById(id).orElseThrow(
                 () -> new ShelfNotFoundException("No shelf found with id "+id)
         );
@@ -37,7 +37,7 @@ public class ShelfService {
     }
 
 
-    public void update(int id, ShelfRequest shelfRequest){
+    public void update(Long id, ShelfRequest shelfRequest){
         if(shelfRepo.existsById(id)){
             shelfRepo.save(toShelf(shelfRequest));
         } else {
@@ -45,7 +45,7 @@ public class ShelfService {
         }
     }
 
-    public void delete(int id){
+    public void delete(Long id){
         Shelf shelf = shelfRepo.findById(id).orElseThrow(
                 () -> new ShelfNotFoundException("No shelf found with id = "+id)
         );
@@ -62,23 +62,23 @@ public class ShelfService {
         return new ShelfResponse(
                 shelf.getId(),
                 shelf.getWarehouse().getId(),
-                shelf.getShelfName(),
+                shelf.getName(),
                 shelf.getMaxCapacity()
         );
     }
 
-    public boolean verifyShelf(Integer id) {
+    public boolean verifyShelf(Long id) {
         return shelfRepo.existsById(id);
     }
 
-    public Shelf getShelfReference(int id){
+    public Shelf getShelfReference(Long id){
         if(!shelfRepo.existsById(id)){
             throw new ShelfNotFoundException("No shelf found with id : "+id);
         }
         return shelfRepo.getReferenceById(id);
     }
 
-    public Shelf getShelfById(Integer id) {
+    public Shelf getShelfById(Long id) {
         return shelfRepo.findById(id).orElseThrow(
                 () -> new ShelfNotFoundException("No shelf found with id : "+id)
         );

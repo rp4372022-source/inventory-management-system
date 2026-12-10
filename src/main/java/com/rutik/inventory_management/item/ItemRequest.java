@@ -13,7 +13,7 @@ public record ItemRequest( //request by user
 
     @NotNull(message = "category id cannot be null")
     @PositiveOrZero(message = "category id cannot be negative")
-    Integer categoryId,
+    Long categoryId,
 
     @NotNull(message = "price cannot be null")
     @PositiveOrZero(message = "price cannot be negative")

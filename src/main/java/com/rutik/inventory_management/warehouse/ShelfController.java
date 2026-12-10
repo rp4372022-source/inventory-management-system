@@ -22,17 +22,17 @@ public class ShelfController {
     }
 
     @GetMapping("/get/{id}")
-    public ShelfResponse get(@PathVariable int id){
+    public ShelfResponse get(@PathVariable Long id){
         return shelfService.getById(id);
     }
 
     @PutMapping("/set/{id}")
-    public void set(@PathVariable int id, @RequestBody ShelfRequest request){
+    public void set(@PathVariable Long id, @RequestBody ShelfRequest request){
         shelfService.update(id, request);
     }
 
     @DeleteMapping("/delete/{id}")
-    public void delete(@PathVariable int id){
+    public void delete(@PathVariable Long id){
         shelfService.delete(id);
     }
 
