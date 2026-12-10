@@ -9,18 +9,19 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
+@Table(name = "warehouses")
 class Warehouse {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name ="warehouse_id")
     Long Id;
 
-    @Column(name = "warehouse_name")
+    @Column(nullable = false)
     String name;
 
-    @Column(name = "warehouse_code")
+    @Column(nullable = false, unique = true)
     String code;
 
+    //constructure to save it to db
     Warehouse(String name, String code){
         this.name = name;
         this.code = code;
