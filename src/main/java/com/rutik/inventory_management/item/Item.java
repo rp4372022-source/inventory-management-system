@@ -16,19 +16,21 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "items")
 public class Item {
+
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "item_id")
-    private Integer id; //changed from int to Integer so it can be null and can catch if not present
-    @Column(name = "item_name")
+    private Long id;
+
+    @Column(nullable = false)
     private String name;
 
-//    @Column(name = "item_category")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
-    @Column(name = "item_price")
+
+    @Column(nullable = false, precision = 10, scale = 2) //precision -> total digits , scale -> decimals
     private BigDecimal price;
-    @Column(name = "sku")
+
+    @Column(unique = true, nullable = false, length = 40)
     private String sku;
 
     // constructor for saving items to db
