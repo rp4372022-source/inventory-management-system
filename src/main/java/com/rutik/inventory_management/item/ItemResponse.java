@@ -9,5 +9,6 @@ public record ItemResponse (
     String categoryName,
     BigDecimal price,
     String sku,
+    Long supplierId,
     String supplierName
 ){ }

@@ -93,6 +93,7 @@ public class ItemService {
                 item.getCategory().getName(),
                 item.getPrice(),
                 item.getSku(),
+                item.getSupplier().getId(),
                 item.getSupplier().getName()
         );
     }

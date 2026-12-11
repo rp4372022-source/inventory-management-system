@@ -36,13 +36,13 @@ INSERT IGNORE INTO shelves (id, name, max_capacity, warehouse_id) VALUES
 (4, 'Shelf-P1', 400, 2);
 
 -- Items (Matches Item.java -> @Table(name = "items"), category_id)
-INSERT IGNORE INTO items (id, name, sku, price, category_id) VALUES
-(1, 'ESP32-WROOM-32 DevKit', 'MCU-ESP32-01', 450.00, 1),
-(2, 'Raspberry Pi 5 8GB', 'MCU-RPI5-08', 7800.00, 1),
-(3, 'DHT22 Temperature & Humidity Sensor', 'SNS-DHT22-02', 280.00, 2),
-(4, 'LM2596 DC-DC Buck Converter', 'PWR-LM2596-05', 110.00, 3),
-(5, '0.96 Inch I2C OLED Display', 'DSP-OLED96-01', 240.00, 4),
-(6, 'USB-C 7-in-1 Docking Hub', 'PER-USBC7-09', 1850.00, 5);
+INSERT IGNORE INTO items (id, name, sku, price, category_id, supplier_id) VALUES
+(1, 'ESP32-WROOM-32 DevKit', 'MCU-ESP32-01', 450.00, 1,4),
+(2, 'Raspberry Pi 5 8GB', 'MCU-RPI5-08', 7800.00, 1,3),
+(3, 'DHT22 Temperature & Humidity Sensor', 'SNS-DHT22-02', 280.00, 2,1),
+(4, 'LM2596 DC-DC Buck Converter', 'PWR-LM2596-05', 110.00, 3,2),
+(5, '0.96 Inch I2C OLED Display', 'DSP-OLED96-01', 240.00, 4,5),
+(6, 'USB-C 7-in-1 Docking Hub', 'PER-USBC7-09', 1850.00, 5,1);
 
 -- ==========================================
 -- 3. LEAF TABLES (Depends on Shelves & Items)
