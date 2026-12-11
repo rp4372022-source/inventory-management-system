@@ -1,5 +1,7 @@
 package com.rutik.inventory_management.supplier;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,5 +78,12 @@ public class SupplierService {
                 supplier.getContactNumber(),
                 supplier.getEmail()
         );
+    }
+
+    public Supplier getReference(Long id) {
+        if(!repo.existsById(id)){
+            throw new SupplierNotFoundException("No supplier found with id : "+id);
+        }
+        return repo.getReferenceById(id);
     }
 }

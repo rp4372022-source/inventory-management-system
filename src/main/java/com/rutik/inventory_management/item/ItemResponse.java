@@ -8,5 +8,6 @@ public record ItemResponse (
     Long categoryId,
     String categoryName,
     BigDecimal price,
-    String sku
+    String sku,
+    String supplierName
 ){ }

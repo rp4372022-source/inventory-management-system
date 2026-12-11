@@ -1,5 +1,6 @@
 package com.rutik.inventory_management.item;
 
+import com.rutik.inventory_management.supplier.Supplier;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,11 +34,16 @@ public class Item {
     @Column(unique = true, nullable = false, length = 40)
     private String sku;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private Supplier supplier;
+
     // constructor for saving items to db
-    public Item(String name, Category category, BigDecimal price, String sku) {
+    public Item(String name, Category category, BigDecimal price, String sku, Supplier supplier) {
         this.name = name;
         this.category = category;
         this.price = price;
         this.sku = sku;
+        this.supplier = supplier;
     }
 }

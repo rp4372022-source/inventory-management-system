@@ -22,5 +22,10 @@ public record ItemRequest( //request by user
     @NotNull(message = "sku cannot be null")
     @NotBlank(message = "sku cannot be blank")
     @Size(max = 40, message = "sku length cannot be greater then 40")
-    String sku
+    String sku,
+
+   @NotNull(message = "category id cannot be null")
+   @PositiveOrZero(message = "category id cannot be negative")
+   Long supplierId
+
 ) { }

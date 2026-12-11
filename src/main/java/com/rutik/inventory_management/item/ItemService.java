@@ -3,20 +3,24 @@ package com.rutik.inventory_management.item;
 import com.rutik.inventory_management.category.CategoryService;
 import com.rutik.inventory_management.item.exception.ItemAlreadyExistsException;
 import com.rutik.inventory_management.item.exception.ItemNotFoundException;
+import com.rutik.inventory_management.supplier.SupplierService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ItemService {
 
     private final ItemRepo repo;
     private final CategoryService categoryService;
+    private final SupplierService supplierService;
 
-    public ItemService(ItemRepo itemRepo, CategoryService categoryService){
+    public ItemService(ItemRepo itemRepo, CategoryService categoryService, SupplierService supplierService){
         repo = itemRepo;
         this.categoryService = categoryService;
+        this.supplierService = supplierService;
     }
 
     @Transactional
@@ -75,7 +79,8 @@ public class ItemService {
                 request.name(),
                 categoryService.getReference(request.categoryId()),
                 request.price(),
-                request.sku()
+                request.sku(),
+                supplierService.getReference(request.supplierId())
         );
     }
 
@@ -87,7 +92,8 @@ public class ItemService {
                 item.getCategory().getId(),
                 item.getCategory().getName(),
                 item.getPrice(),
-                item.getSku()
+                item.getSku(),
+                item.getSupplier().getName()
         );
     }
 
