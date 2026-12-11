@@ -1,4 +1,4 @@
-USE inventory_db;
+-- USE inventory_db;
 -- ==========================================
 -- 1. PARENT TABLES (No Foreign Keys)
 -- ==========================================
