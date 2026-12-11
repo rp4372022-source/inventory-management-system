@@ -1,6 +1,7 @@
 package com.rutik.inventory_management.warehouse;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -11,20 +12,26 @@ import lombok.Setter;
 @Entity
 @Table(name="shelves")
 public class Shelf {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "shelf_id")
-    private int Id;
+    private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "warehouse_id", nullable = false)
     private Warehouse warehouse;
-    private String shelfName;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    @PositiveOrZero
     private int maxCapacity;
 
     //for saving shelf to db
-    public Shelf(Warehouse warehouse, String shelfName, int maxCapacity) {
+    public Shelf(Warehouse warehouse, String name, int maxCapacity) {
         this.warehouse = warehouse;
-        this.shelfName = shelfName;
+        this.name = name;
         this.maxCapacity = maxCapacity;
     }
 

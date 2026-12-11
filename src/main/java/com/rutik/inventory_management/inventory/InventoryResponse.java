@@ -1,13 +1,13 @@
 package com.rutik.inventory_management.inventory;
 
 public record InventoryResponse(
-        int inventoryId,
-        int shelfId,
+        Long inventoryId,
+        Long shelfId,
         String shelfName,
-        int itemId,
+        Long itemId,
         String sku,
         String itemName,
         int itemQuantity,
-        int categoryId,
+        Long categoryId,
         String categoryName
 ) { }

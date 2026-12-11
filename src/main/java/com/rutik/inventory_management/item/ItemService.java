@@ -3,20 +3,24 @@ package com.rutik.inventory_management.item;
 import com.rutik.inventory_management.category.CategoryService;
 import com.rutik.inventory_management.item.exception.ItemAlreadyExistsException;
 import com.rutik.inventory_management.item.exception.ItemNotFoundException;
+import com.rutik.inventory_management.supplier.SupplierService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ItemService {
 
     private final ItemRepo repo;
     private final CategoryService categoryService;
+    private final SupplierService supplierService;
 
-    public ItemService(ItemRepo itemRepo, CategoryService categoryService){
+    public ItemService(ItemRepo itemRepo, CategoryService categoryService, SupplierService supplierService){
         repo = itemRepo;
         this.categoryService = categoryService;
+        this.supplierService = supplierService;
     }
 
     @Transactional
@@ -27,7 +31,7 @@ public class ItemService {
         return toItemResponse(repo.save(toItem(request)));
     }
 
-    public ItemResponse getById(Integer id){
+    public ItemResponse getById(Long id){
         Item item = repo.findById(id).orElseThrow(
                 () -> new ItemNotFoundException("No item found with id : " + id)
         );
@@ -43,7 +47,7 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemResponse update(Integer id, ItemRequest itemReq){
+    public ItemResponse update(Long id, ItemRequest itemReq){
         //fetch existing item
         Item existingItem = repo.findById(id).orElseThrow(
                 () -> new ItemNotFoundException("No item found with id : "+id)
@@ -60,7 +64,7 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemResponse deleteById(int id){
+    public ItemResponse deleteById(Long id){
         Item deletedItem = repo.findById(id).orElseThrow(
                 () -> new ItemNotFoundException("No item found with id : "+id)
         );
@@ -75,7 +79,8 @@ public class ItemService {
                 request.name(),
                 categoryService.getReference(request.categoryId()),
                 request.price(),
-                request.sku()
+                request.sku(),
+                supplierService.getReference(request.supplierId())
         );
     }
 
@@ -87,11 +92,13 @@ public class ItemService {
                 item.getCategory().getId(),
                 item.getCategory().getName(),
                 item.getPrice(),
-                item.getSku()
+                item.getSku(),
+                item.getSupplier().getId(),
+                item.getSupplier().getName()
         );
     }
 
-    public Item getItemReference(Integer id){
+    public Item getItemReference(Long id){
         if(!repo.existsById(id)){
             throw new ItemNotFoundException("No item found with id : "+id);
         }

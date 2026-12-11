@@ -22,7 +22,7 @@ public class ItemController {
     }
 
     @GetMapping("/get/{id}")
-    public ResponseEntity<ItemResponse> getItem(@PathVariable Integer id){
+    public ResponseEntity<ItemResponse> getItem(@PathVariable Long id){
         return ResponseEntity.status(HttpStatus.OK).body(itemService.getById(id));
     }
 
@@ -32,12 +32,12 @@ public class ItemController {
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<ItemResponse> updateItem(@PathVariable Integer id,@Valid @RequestBody ItemRequest item){
+    public ResponseEntity<ItemResponse> updateItem(@PathVariable Long id,@Valid @RequestBody ItemRequest item){
         return ResponseEntity.status(HttpStatus.OK).body(itemService.update(id, item));
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<ItemResponse> deleteItem(@PathVariable Integer id){
+    public ResponseEntity<ItemResponse> deleteItem(@PathVariable Long id){
         return ResponseEntity.status(HttpStatus.OK).body(itemService.deleteById(id));
     }
 }

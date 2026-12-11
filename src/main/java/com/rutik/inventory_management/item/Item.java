@@ -1,5 +1,6 @@
 package com.rutik.inventory_management.item;
 
+import com.rutik.inventory_management.supplier.Supplier;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,26 +17,33 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "items")
 public class Item {
+
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "item_id")
-    private Integer id; //changed from int to Integer so it can be null and can catch if not present
-    @Column(name = "item_name")
+    private Long id;
+
+    @Column(nullable = false)
     private String name;
 
-//    @Column(name = "item_category")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
-    @Column(name = "item_price")
+
+    @Column(nullable = false, precision = 10, scale = 2) //precision -> total digits , scale -> decimals
     private BigDecimal price;
-    @Column(name = "sku")
+
+    @Column(unique = true, nullable = false, length = 40)
     private String sku;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private Supplier supplier;
+
     // constructor for saving items to db
-    public Item(String name, Category category, BigDecimal price, String sku) {
+    public Item(String name, Category category, BigDecimal price, String sku, Supplier supplier) {
         this.name = name;
         this.category = category;
         this.price = price;
         this.sku = sku;
+        this.supplier = supplier;
     }
 }

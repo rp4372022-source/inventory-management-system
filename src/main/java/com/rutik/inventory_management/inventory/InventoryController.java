@@ -20,17 +20,17 @@ public class InventoryController {
     }
 
     @GetMapping("/get/{id}")
-    public InventoryResponse get(@PathVariable int id){
+    public InventoryResponse get(@PathVariable Long id){
         return inventoryService.get(id);
     }
 
     @PutMapping("/set/{id}")
-    public void set(@Valid @PathVariable int id, @Valid @RequestBody InventoryRequest inventory){
+    public void set(@Valid @PathVariable Long id, @Valid @RequestBody InventoryRequest inventory){
         inventoryService.update(id, inventory);
     }
 
     @DeleteMapping("/delete/{id}")
-    public void delete(@Valid @PathVariable int id){
+    public void delete(@Valid @PathVariable Long id){
         inventoryService.delete(id);
     }
 
