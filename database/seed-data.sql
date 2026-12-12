@@ -1,9 +1,9 @@
-USE inventory_db;
+-- USE inventory_db; -- causing error in h2 so commenting here
 -- ==========================================
 -- 1. PARENT TABLES (No Foreign Keys)
 -- ==========================================
 
--- Suppliers (Matches Supplier.java -> @Table(name = "supplier"))
+-- Suppliers (Matches Supplier.java -> @Table(name = "suppliers"))
 INSERT IGNORE INTO suppliers (id, name, address, contact_person, contact_number, email) VALUES
 (1, 'Apex Semiconductor & Tech', 'Plot 42, MIDC Electronic Zone, Navi Mumbai, Maharashtra', 'Rohan Deshmukh', '+91-9820112233', 'rohan.d@apextech.in'),
 (2, 'VoltCore Components Ltd', '148 Lamington Road, Grant Road East, Mumbai, Maharashtra', 'Priya Nair', '+91-9833445566', 'orders@voltcore.co.in'),
