@@ -45,6 +45,11 @@ public class ShelfService {
         Shelf shelf = shelfRepo.findById(id).orElseThrow( () -> new ShelfNotFoundException("No shelf found with id = "+id));
 
         entityAuditService.createSnapShot("ADMIN",shelf.getId(), EntityType.SHELF, EntityActionType.UPDATE);
+
+        shelf.setName(shelfRequest.name());
+        shelf.setMaxCapacity(shelfRequest.capacity());
+        shelf.setWarehouse(warehouseService.getReference(shelfRequest.warehouseId()));
+        shelfRepo.save(shelf);
     }
 
     public void delete(Long id){
