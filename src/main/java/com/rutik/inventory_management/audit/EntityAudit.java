@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Entity
 @Table(name = "entity_audit_log")
-public class EntityAuditLog {
+public class EntityAudit {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,7 +37,7 @@ public class EntityAuditLog {
     @Column(nullable = false, updatable = false)
     private LocalDateTime timeStamp;
 
-    public EntityAuditLog(EntityType entityType, Long entityId, EntityActionType entityActionType, String handler) {
+    public EntityAudit(EntityType entityType, Long entityId, EntityActionType entityActionType, String handler) {
         this.entityType = entityType;
         this.entityId = entityId;
         this.entityActionType = entityActionType;

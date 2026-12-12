@@ -8,7 +8,7 @@ import java.util.List;
 public class CategoryService {
 
     private CategoryRepo repo;
-
+    private Enti
     public CategoryService(CategoryRepo repo){
         this.repo = repo;
     }

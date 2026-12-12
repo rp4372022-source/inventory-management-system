@@ -7,12 +7,12 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @Service
-public class EntityAuditLogService {
+public class EntityAuditService {
 
-    private EntityAuditLogRepo repo;
+    private EntityAuditRepo repo;
 
     public void createSnapShot(String handler,Long id,EntityType entityType, EntityActionType entityActionType){
-        EntityAuditLog log = new EntityAuditLog(
+        EntityAudit log = new EntityAudit(
                 entityType,
                 id,
                 entityActionType,
@@ -22,11 +22,11 @@ public class EntityAuditLogService {
         repo.save(log);
     }
 
-    public EntityAuditLog getEntityAuditLogById(Long id){
+    public EntityAudit getEntityAuditLogById(Long id){
         return repo.findById(id).orElseThrow( () -> new AuditNotFoundException("No audit found with id : "+id));
     }
 
-    public List<EntityAuditLog> getAll(){
+    public List<EntityAudit> getAll(){
         return repo.findAll();
     }
 }

@@ -13,17 +13,17 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/audit")
-public class EntityAuditLogController {
+public class EntityAuditController {
 
-    private EntityAuditLogService service;
+    private EntityAuditService service;
 
     @GetMapping("/get/{id}")
-    ResponseEntity<EntityAuditLog> get(@PathVariable Long id){
+    ResponseEntity<EntityAudit> get(@PathVariable Long id){
         return ResponseEntity.status(HttpStatus.OK).body(service.getEntityAuditLogById(id));
     }
 
     @GetMapping("/getall")
-    ResponseEntity<List<EntityAuditLog>> getAll(){
+    ResponseEntity<List<EntityAudit>> getAll(){
         return ResponseEntity.status(HttpStatus.OK).body(service.getAll());
     }
 }
