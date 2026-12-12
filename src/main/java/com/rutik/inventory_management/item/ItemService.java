@@ -61,6 +61,7 @@ public class ItemService {
         existingItem.setCategory(categoryService.getReference(itemReq.categoryId()));
         existingItem.setPrice(itemReq.price());
         existingItem.setSku(itemReq.sku());
+        existingItem.setSupplier(supplierService.getReference(itemReq.supplierId()));
 
         //saving updated item to repo
         entityAuditService.createSnapShot("ADMIN",existingItem.getId(), EntityType.ITEM, EntityActionType.UPDATE);
