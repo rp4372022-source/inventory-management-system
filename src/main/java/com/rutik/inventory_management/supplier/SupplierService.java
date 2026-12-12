@@ -1,27 +1,30 @@
 package com.rutik.inventory_management.supplier;
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
+import com.rutik.inventory_management.audit.EntityActionType;
+import com.rutik.inventory_management.audit.EntityAuditService;
+import com.rutik.inventory_management.audit.EntityType;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class SupplierService {
 
-    private SupplierRepo repo;
-
-    public SupplierService(SupplierRepo repo) {
-        this.repo = repo;
-    }
+    private final SupplierRepo repo;
+    private final EntityAuditService entityAuditService;
 
     @Transactional
     public SupplierResponse add(SupplierRequest request){
         if(repo.existsByEmail(request.email())){
             throw new SupplierAlreadyExistException("Supplier exist with supplier email : "+ request.email());
         }
-        return toSupplierResponse(repo.save(toSupplier(request)));
+
+        Supplier supplier = repo.save(toSupplier(request));
+        entityAuditService.createSnapShot("ADMIN",supplier.getId(), EntityType.SUPPLIER, EntityActionType.CREATE);
+        return toSupplierResponse(supplier);
     }
 
     public SupplierResponse getById(Long id){
@@ -45,6 +48,7 @@ public class SupplierService {
         supplier.setContactNumber(request.contactNumber());
         supplier.setEmail(request.email());
 
+        entityAuditService.createSnapShot("ADMIN",supplier.getId(), EntityType.SUPPLIER, EntityActionType.UPDATE);
         return toSupplierResponse(repo.save(supplier));
     }
 
@@ -55,6 +59,7 @@ public class SupplierService {
         );
         repo.deleteById(id);
 
+        entityAuditService.createSnapShot("ADMIN",supplier.getId(), EntityType.SUPPLIER, EntityActionType.DELETE);
         return toSupplierResponse(supplier);
     }
 

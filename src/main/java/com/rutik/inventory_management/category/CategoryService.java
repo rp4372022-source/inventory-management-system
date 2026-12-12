@@ -1,17 +1,19 @@
 package com.rutik.inventory_management.category;
 
+import com.rutik.inventory_management.audit.EntityActionType;
+import com.rutik.inventory_management.audit.EntityAuditService;
+import com.rutik.inventory_management.audit.EntityType;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class CategoryService {
-
-    private CategoryRepo repo;
-
-    public CategoryService(CategoryRepo repo){
-        this.repo = repo;
-    }
+    // making fields final so requiredargsconstructor can inject it
+    private final CategoryRepo repo;
+    private final EntityAuditService entityAuditService;
 
     public CategoryResponse add(CategoryRequest request){
         String categoryName = request.categoryName().toLowerCase();
@@ -22,6 +24,7 @@ public class CategoryService {
         category.setName(categoryName);
         category = repo.save(category);
 
+        entityAuditService.createSnapShot("ADMIN",category.getId(),EntityType.CATEGORY, EntityActionType.CREATE);
         return new CategoryResponse(category.getId(),category.getName());
     }
 
@@ -29,7 +32,7 @@ public class CategoryService {
         Category category = repo.findById(id).orElseThrow(
                 () -> new CategoryNotFoundException("No category found with id :"+id)
         );
-
+        //saving a
         return new CategoryResponse(category.getId(), category.getName());
     }
 
@@ -48,6 +51,8 @@ public class CategoryService {
         String categoryName = request.categoryName().toLowerCase();
         category.setName(categoryName);
         repo.save(category);
+
+        entityAuditService.createSnapShot("ADMIN",category.getId(),EntityType.CATEGORY, EntityActionType.UPDATE);
         return new CategoryResponse(category.getId(), category.getName());
     }
 
@@ -56,6 +61,8 @@ public class CategoryService {
                 () -> new CategoryNotFoundException("No category found with id :"+id)
         );
         repo.deleteById(id);
+
+        entityAuditService.createSnapShot("ADMIN",category.getId(),EntityType.CATEGORY, EntityActionType.DELETE);
         return new CategoryResponse(category.getId(),category.getName());
     }
 

@@ -1,5 +1,7 @@
 package com.rutik.inventory_management.inventory;
 
+import com.rutik.inventory_management.audit.ActionAuditType;
+import com.rutik.inventory_management.audit.InventoryAuditService;
 import com.rutik.inventory_management.inventory.exception.CapacityExceededException;
 import com.rutik.inventory_management.inventory.exception.InventoryNotFoundException;
 import com.rutik.inventory_management.item.Item;
@@ -17,11 +19,13 @@ public class InventoryService {
     private final InventoryRepo inventoryRepo;
     private final ItemService itemService;
     private final ShelfService shelfService;
+    private final InventoryAuditService inventoryAuditService;
 
-    InventoryService(InventoryRepo inventoryRepo, ItemService itemService, ShelfService shelfService){
+    InventoryService(InventoryRepo inventoryRepo, ItemService itemService, ShelfService shelfService, InventoryAuditService inventoryAuditService){
         this.inventoryRepo = inventoryRepo;
         this.itemService= itemService;
         this.shelfService = shelfService;
+        this.inventoryAuditService = inventoryAuditService;
     }
 
     @Transactional //ensures all or nothing, something goes wrong entire transaction get roll back
@@ -36,7 +40,8 @@ public class InventoryService {
                 .mapToInt(Inventory::getQuantity)
                 .sum();
 
-        if( currentAcquiredSpace+request.itemQuantity() > shelf.getMaxCapacity()){
+        int newAcquiredSpace = currentAcquiredSpace+request.itemQuantity();
+        if( newAcquiredSpace > shelf.getMaxCapacity()){
             throw new CapacityExceededException("Not enough space for new quantity");
         }
 
@@ -58,9 +63,17 @@ public class InventoryService {
                     return i;
                 });
 
-        inventory.setQuantity(currentItemQuantity+request.itemQuantity());
+        inventory.setQuantity(newAcquiredSpace);
 
         inventoryRepo.save(inventory);
+        inventoryAuditService.createSnapShot(
+                "admin",
+                inventory,
+                shelf,item,
+                ActionAuditType.STOCK_ADDED,
+                (long)currentAcquiredSpace,
+                (long)newAcquiredSpace
+        );
     }
 
     public InventoryResponse get(Long id){
