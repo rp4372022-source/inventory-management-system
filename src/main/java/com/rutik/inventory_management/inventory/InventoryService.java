@@ -84,19 +84,28 @@ public class InventoryService {
         return toInventoryResponse(inventory);
     }
 
+    @Transactional
     public void update(Long id,InventoryRequest request){
         Inventory inventory = inventoryRepo.findById(id).orElseThrow( () ->
                 new InventoryNotFoundException("No inventory found with id"+id)
         );
-        //verify the quantity
-        Shelf existingshelf = shelfService.getShelfById(request.shelfId());
-        if(inventory.getQuantity() + request.itemQuantity() > existingshelf.getMaxCapacity()) {
+        //fetching early for audit purpose
+        int oldQuantity = inventory.getQuantity();
+
+        //fetching fields
+        Shelf shelf = shelfService.getShelfReference(request.shelfId());
+        Item item = itemService.getItemReference(request.itemId());
+        //check for capacity
+        if(request.itemQuantity() >= shelf.getMaxCapacity()){
             throw new CapacityExceededException("Not enough space for new quantity");
         }
-        //update quantity
-        inventory.setQuantity(inventory.getQuantity()+request.itemQuantity());
-        inventoryRepo.save(inventory);
 
+        //setting fields
+        inventory.setItem(itemService.getItemReference(request.itemId()));
+        inventory.setShelf(shelfService.getShelfReference(request.shelfId()));
+        inventory.setQuantity(request.itemQuantity());
+        inventoryRepo.save(inventory);
+        inventoryAuditService.createSnapShot("ADMIN",inventory,shelf, item, ActionAuditType.STOCK_MODIFIED, (long)oldQuantity, (long)request.itemQuantity());
     }
     public void delete(Long id){
         inventoryRepo.deleteById(id);
