@@ -5,13 +5,16 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@RequiredArgsConstructor
 @Service
 public class EntityAuditService {
 
     private EntityAuditRepo repo;
 
-    public void createSnapShot(String handler,Long id,EntityType entityType, EntityActionType entityActionType){
+    public EntityAuditService(EntityAuditRepo repo) {
+        this.repo = repo;
+    }
+
+    public void createSnapShot(String handler, Long id, EntityType entityType, EntityActionType entityActionType){
         EntityAudit log = new EntityAudit(
                 entityType,
                 id,

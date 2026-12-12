@@ -10,12 +10,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@RequiredArgsConstructor
 @RestController
-@RequestMapping("/audit")
+@RequestMapping("/entityaudit")
 public class EntityAuditController {
 
     private EntityAuditService service;
+
+    public EntityAuditController(EntityAuditService service) {
+        this.service = service;
+    }
 
     @GetMapping("/get/{id}")
     ResponseEntity<EntityAudit> get(@PathVariable Long id){

@@ -1,21 +1,24 @@
 package com.rutik.inventory_management.warehouse;
 
+import com.rutik.inventory_management.audit.EntityActionType;
+import com.rutik.inventory_management.audit.EntityAuditService;
+import com.rutik.inventory_management.audit.EntityType;
 import com.rutik.inventory_management.warehouse.dto.AddWarehouseRequest;
 import com.rutik.inventory_management.warehouse.dto.WarehouseResponse;
 import com.rutik.inventory_management.warehouse.exception.WarehouseAlreadyExistException;
 import com.rutik.inventory_management.warehouse.exception.WarehouseNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class WarehouseService {
-    private WarehouseRepo repo;
 
-    public WarehouseService(WarehouseRepo repo){
-        this.repo = repo;
-    }
+    private final WarehouseRepo repo;
+    private final EntityAuditService entityAuditService;
 
     //crud
     @Transactional
@@ -25,7 +28,9 @@ public class WarehouseService {
         if (repo.existsByCode(request.code()))
             throw new WarehouseAlreadyExistException("Warehouse already exists with code : " + request.code());
 
-        return toWarehouseResponse(repo.save(toWarehouse(request)));
+        Warehouse warehouse = repo.save(toWarehouse(request));
+        entityAuditService.createSnapShot("ADMIN",warehouse.getId(), EntityType.WAREHOUSE, EntityActionType.CREATE);
+        return toWarehouseResponse(warehouse);
     }
 
     public WarehouseResponse get(Long id){
@@ -50,6 +55,7 @@ public class WarehouseService {
         existingWarehouse.setName(request.name());
         existingWarehouse.setCode(request.code());
 
+        entityAuditService.createSnapShot("ADMIN",existingWarehouse.getId(), EntityType.WAREHOUSE, EntityActionType.UPDATE);
         return toWarehouseResponse(repo.save(existingWarehouse));
     }
 
@@ -61,6 +67,7 @@ public class WarehouseService {
 
         repo.deleteById(id);
 
+        entityAuditService.createSnapShot("ADMIN",warehouse.getId(), EntityType.WAREHOUSE, EntityActionType.DELETE);
         return toWarehouseResponse(warehouse);
     }
 
