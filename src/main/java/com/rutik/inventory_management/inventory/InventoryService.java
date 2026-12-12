@@ -36,10 +36,11 @@ public class InventoryService {
 
         List<Inventory> currentInventory = inventoryRepo.findByShelf_Id(request.shelfId());
 
+        // overall space taken on shelf
         int currentAcquiredSpace  = currentInventory.stream()
                 .mapToInt(Inventory::getQuantity)
                 .sum();
-
+        // checking if new space overflows
         int newAcquiredSpace = currentAcquiredSpace+request.itemQuantity();
         if( newAcquiredSpace > shelf.getMaxCapacity()){
             throw new CapacityExceededException("Not enough space for new quantity");
@@ -51,7 +52,7 @@ public class InventoryService {
                 .mapToInt(Inventory::getQuantity)
                 .findFirst()
                 .orElse(0);
-
+        //finding current inventory to update or create new if not exist
         Inventory inventory = currentInventory.stream()
                 .filter(e -> Objects.equals(e.getItem().getId(), request.itemId()))
                 .findFirst()
@@ -62,8 +63,8 @@ public class InventoryService {
                     i.setQuantity(0);
                     return i;
                 });
-
-        inventory.setQuantity(newAcquiredSpace);
+        //updating quantity
+        inventory.setQuantity(currentItemQuantity+request.itemQuantity());
 
         inventoryRepo.save(inventory);
         inventoryAuditService.createSnapShot(
