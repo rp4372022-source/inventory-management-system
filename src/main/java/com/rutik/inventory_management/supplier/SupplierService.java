@@ -3,6 +3,8 @@ package com.rutik.inventory_management.supplier;
 import com.rutik.inventory_management.audit.EntityActionType;
 import com.rutik.inventory_management.audit.EntityAuditService;
 import com.rutik.inventory_management.audit.EntityType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,5 +92,9 @@ public class SupplierService {
             throw new SupplierNotFoundException("No supplier found with id : "+id);
         }
         return repo.getReferenceById(id);
+    }
+
+    public Supplier getEntityById(Long id) {
+        return repo.findById(id).orElseThrow(() -> new SupplierNotFoundException("No supplier found with id : "+id));
     }
 }

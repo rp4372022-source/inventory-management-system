@@ -70,4 +70,8 @@ public class CategoryService {
         return repo.getReferenceById(id);
     }
 
+    // for other services to access
+    public Category getEntityById(Long id) {
+        return repo.findById(id).orElseThrow(() -> new CategoryNotFoundException("No category found with id :"+id));
+    }
 }
