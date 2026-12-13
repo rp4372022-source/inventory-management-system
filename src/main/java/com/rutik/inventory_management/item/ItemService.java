@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Locale;
 
 @RequiredArgsConstructor
 @Service
@@ -34,14 +33,15 @@ public class ItemService {
         return toItemResponse(item);
     }
 
+    @Transactional(readOnly = true) //so everything loads in 1 go with entity graph
     public ItemResponse getById(Long id){
-        Item item = repo.findById(id).orElseThrow(
-                () -> new ItemNotFoundException("No item found with id : " + id)
-        );
+        Item item = repo.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("No item found with id : " + id));
 
         return toItemResponse(item);
     }
 
+    @Transactional(readOnly = true)
     public List<ItemResponse> getAll(){
         return repo.findAll()
                 .stream()
@@ -52,41 +52,39 @@ public class ItemService {
     @Transactional
     public ItemResponse update(Long id, ItemRequest itemReq){
         //fetch existing item
-        Item existingItem = repo.findById(id).orElseThrow(
-                () -> new ItemNotFoundException("No item found with id : "+id)
-        );
+        Item existingItem = repo.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("No item found with id : "+id));
 
         //updating parameters
         existingItem.setName(itemReq.name());
-        existingItem.setCategory(categoryService.getReference(itemReq.categoryId()));
+        existingItem.setCategory(categoryService.getEntityById(itemReq.categoryId()));
         existingItem.setPrice(itemReq.price());
         existingItem.setSku(itemReq.sku());
-        existingItem.setSupplier(supplierService.getReference(itemReq.supplierId()));
+        existingItem.setSupplier(supplierService.getEntityById(itemReq.supplierId()));
 
-        //saving updated item to repo
+        //creating snapshot and returning item response
         entityAuditService.createSnapShot("ADMIN",existingItem.getId(), EntityType.ITEM, EntityActionType.UPDATE);
-        return toItemResponse(repo.save(existingItem));
+        return toItemResponse(existingItem);
+        //no need for repo.save() , hibernate handles via dirty checking (only when @Transactional is there)
     }
 
     @Transactional
-    public ItemResponse deleteById(Long id){
-        Item deletedItem = repo.findById(id).orElseThrow(
-                () -> new ItemNotFoundException("No item found with id : "+id)
-        );
+    public void deleteById(Long id){
+        Item item = repo.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("No item found with id : "+id));
 
-        repo.deleteById(id);
-        entityAuditService.createSnapShot("ADMIN",deletedItem.getId(), EntityType.ITEM, EntityActionType.DELETE);
-        return toItemResponse(deletedItem);
+        repo.delete(item);
+        entityAuditService.createSnapShot("ADMIN",item.getId(), EntityType.ITEM, EntityActionType.DELETE);
     }
 
     // helper method to convert item req to item
     public Item toItem(ItemRequest request){
         return new Item(
                 request.name(),
-                categoryService.getReference(request.categoryId()),
+                categoryService.getEntityById(request.categoryId()),
                 request.price(),
                 request.sku(),
-                supplierService.getReference(request.supplierId())
+                supplierService.getEntityById(request.supplierId())
         );
     }
 
@@ -104,10 +102,17 @@ public class ItemService {
         );
     }
 
+    //deleting soon
     public Item getItemReference(Long id){
         if(!repo.existsById(id)){
             throw new ItemNotFoundException("No item found with id : "+id);
         }
         return repo.getReferenceById(id);
+    }
+
+    // helper method so other services can access Item
+    public Item getEntityById(Long id){
+        return repo.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("No item found with id : " + id));
     }
 }
