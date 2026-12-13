@@ -37,7 +37,8 @@ public class ItemController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<ItemResponse> deleteItem(@PathVariable Long id){
-        return ResponseEntity.status(HttpStatus.OK).body(itemService.deleteById(id));
+    public ResponseEntity<Void> deleteItem(@PathVariable Long id){
+        itemService.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }
