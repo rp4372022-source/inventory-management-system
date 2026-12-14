@@ -3,9 +3,11 @@ package com.rutik.inventory_management.item;
 import com.rutik.inventory_management.audit.EntityActionType;
 import com.rutik.inventory_management.audit.EntityAuditService;
 import com.rutik.inventory_management.audit.EntityType;
+import com.rutik.inventory_management.category.Category;
 import com.rutik.inventory_management.category.CategoryService;
 import com.rutik.inventory_management.item.exception.ItemAlreadyExistsException;
 import com.rutik.inventory_management.item.exception.ItemNotFoundException;
+import com.rutik.inventory_management.supplier.Supplier;
 import com.rutik.inventory_management.supplier.SupplierService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,26 +25,32 @@ public class ItemService {
     private final EntityAuditService entityAuditService;
 
     @Transactional
-    public ItemResponse add(ItemRequest request){
-        if(repo.existsBySku(request.sku())){
-            throw new ItemAlreadyExistsException("Item found with same sku :" +request.sku());
+    public ItemResponse add(ItemRequest request) {
+        if (repo.existsBySku(request.sku())) {
+            throw new ItemAlreadyExistsException("Item found with same sku :" + request.sku());
         }
 
-        Item item = repo.save(toItem(request));
-        entityAuditService.createSnapShot("ADMIN",item.getId(), EntityType.ITEM, EntityActionType.CREATE);
+        Category category = categoryService.getEntityById(request.categoryId());
+        Supplier supplier = supplierService.getEntityById(request.supplierId());
+
+        Item item = repo.save(toItem(request, category, supplier));
+
+        entityAuditService.createSnapShot(
+                "ADMIN",
+                item.getId(),
+                EntityType.ITEM,
+                EntityActionType.CREATE
+        );
         return toItemResponse(item);
     }
 
     @Transactional(readOnly = true) //so everything loads in 1 go with entity graph
-    public ItemResponse getById(Long id){
-        Item item = repo.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("No item found with id : " + id));
-
-        return toItemResponse(item);
+    public ItemResponse getById(Long id) {
+        return toItemResponse(getEntityById(id));
     }
 
     @Transactional(readOnly = true)
-    public List<ItemResponse> getAll(){
+    public List<ItemResponse> getAll() {
         return repo.findAll()
                 .stream()
                 .map(this::toItemResponse)
@@ -50,46 +58,53 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemResponse update(Long id, ItemRequest itemReq){
+    public ItemResponse update(Long id, ItemRequest itemReq) {
         //fetch existing item
-        Item existingItem = repo.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("No item found with id : "+id));
+        Item existingItem = getEntityById(id);
 
         //updating parameters
         existingItem.setName(itemReq.name());
         existingItem.setCategory(categoryService.getEntityById(itemReq.categoryId()));
         existingItem.setPrice(itemReq.price());
-        existingItem.setSku(itemReq.sku());
         existingItem.setSupplier(supplierService.getEntityById(itemReq.supplierId()));
 
         //creating snapshot and returning item response
-        entityAuditService.createSnapShot("ADMIN",existingItem.getId(), EntityType.ITEM, EntityActionType.UPDATE);
+        entityAuditService.createSnapShot(
+                "ADMIN",
+                existingItem.getId(),
+                EntityType.ITEM,
+                EntityActionType.UPDATE);
+
         return toItemResponse(existingItem);
         //no need for repo.save() , hibernate handles via dirty checking (only when @Transactional is there)
     }
 
     @Transactional
-    public void deleteById(Long id){
-        Item item = repo.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("No item found with id : "+id));
-
+    public void deleteById(Long id) {
+        Item item = getEntityById(id);
         repo.delete(item);
-        entityAuditService.createSnapShot("ADMIN",item.getId(), EntityType.ITEM, EntityActionType.DELETE);
+        entityAuditService.createSnapShot(
+                "ADMIN",
+                item.getId(),
+                EntityType.ITEM,
+                EntityActionType.DELETE
+        );
     }
 
     // helper method to convert item req to item
-    public Item toItem(ItemRequest request){
+    public Item toItem(ItemRequest request, Category category, Supplier supplier) {
         return new Item(
                 request.name(),
-                categoryService.getEntityById(request.categoryId()),
+                category,
                 request.price(),
                 request.sku(),
-                supplierService.getEntityById(request.supplierId())
+                supplier
         );
     }
 
     // helper method to convert item to response
-    private ItemResponse toItemResponse(Item item){
+    // as mapper should be dumb removing calling from here
+    private ItemResponse toItemResponse(Item item) {
         return new ItemResponse(
                 item.getId(),
                 item.getName(),
@@ -102,16 +117,16 @@ public class ItemService {
         );
     }
 
-    //deleting soon
-    public Item getItemReference(Long id){
-        if(!repo.existsById(id)){
-            throw new ItemNotFoundException("No item found with id : "+id);
+    //deleting soon as we have getEntityById now (3 usages showing, deleting now can cuz breakdown)
+    public Item getItemReference(Long id) {
+        if (!repo.existsById(id)) {
+            throw new ItemNotFoundException("No item found with id : " + id);
         }
         return repo.getReferenceById(id);
     }
 
     // helper method so other services can access Item
-    public Item getEntityById(Long id){
+    public Item getEntityById(Long id) {
         return repo.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("No item found with id : " + id));
     }
