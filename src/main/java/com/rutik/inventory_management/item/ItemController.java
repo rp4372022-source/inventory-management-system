@@ -4,11 +4,13 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/item")
+@RequestMapping("/items")
 public class ItemController {
     private final ItemService itemService;
 
@@ -16,9 +18,18 @@ public class ItemController {
         this.itemService = itemService;
     }
 
-    @PostMapping("/add")
+    @PostMapping
     public ResponseEntity<ItemResponse> addItem(@Valid @RequestBody ItemRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(itemService.add(request));
+//        return ResponseEntity.status(HttpStatus.CREATED).body(itemService.add(request));
+        ItemResponse itemResponse = itemService.add(request);
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(itemResponse.id())
+                .toUri();
+
+        return ResponseEntity.created(location).body(itemResponse);
     }
 
     @GetMapping("/get/{id}")
