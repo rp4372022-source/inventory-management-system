@@ -3,5 +3,5 @@ package com.rutik.inventory_management.warehouse;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 interface ShelfRepo extends JpaRepository<Shelf, Long> {
-    boolean existsByName(String name);
+    boolean existsByNameIgnoreCase(String trim);
 }
