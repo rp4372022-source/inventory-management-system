@@ -92,4 +92,9 @@ public class WarehouseService {
                 () -> new WarehouseNotFoundException("No warehouse found with id : "+id)
         );
     }
+
+    public Warehouse getEntityById(Long id) {
+        return repo.findById(id)
+                .orElseThrow( () ->  new WarehouseNotFoundException("No warehouse found with id : "+id));
+    }
 }
