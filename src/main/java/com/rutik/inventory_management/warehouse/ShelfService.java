@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @RequiredArgsConstructor
 @Service
@@ -24,7 +25,7 @@ public class ShelfService {
 
     @Transactional
     public ShelfResponse add(ShelfRequest request){
-        if(repo.existsByName(request.name())){
+        if(repo.existsByNameIgnoreCase(request.name().strip())){
             throw new ShelfAlreadyExistsException("Shelf already exists with name : "+request.name());
         }
 
