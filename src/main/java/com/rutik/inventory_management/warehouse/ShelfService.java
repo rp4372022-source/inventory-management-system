@@ -5,65 +5,90 @@ import com.rutik.inventory_management.audit.EntityAuditService;
 import com.rutik.inventory_management.audit.EntityType;
 import com.rutik.inventory_management.warehouse.dto.ShelfRequest;
 import com.rutik.inventory_management.warehouse.dto.ShelfResponse;
+import com.rutik.inventory_management.warehouse.exception.ShelfAlreadyExistsException;
 import com.rutik.inventory_management.warehouse.exception.ShelfNotFoundException;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @RequiredArgsConstructor
-@Repository
+@Service
 public class ShelfService {
 
-    private final ShelfRepo shelfRepo;
+    private final ShelfRepo repo;
     private final WarehouseService warehouseService;
     private final EntityAuditService entityAuditService;
 
+    @Transactional
     public ShelfResponse add(ShelfRequest request){
-        Shelf savedShelf = shelfRepo.save(toShelf(request));
+        if(repo.existsByName(request.name())){
+            throw new ShelfAlreadyExistsException("Shelf already exists with name : "+request.name());
+        }
 
-        entityAuditService.createSnapShot("ADMIN",savedShelf.getId(), EntityType.SHELF, EntityActionType.CREATE);
+        Warehouse warehouse = warehouseService.getEntityById(request.warehouseId());
+        Shelf savedShelf = repo.save(toShelf(request, warehouse));
+
+        entityAuditService.createSnapShot(
+                "ADMIN",
+                savedShelf.getId(),
+                EntityType.SHELF,
+                EntityActionType.CREATE
+        );
+
         return toShelfResponse(savedShelf);
     }
 
+    @Transactional(readOnly = true)
     public ShelfResponse getById(Long id){
-        Shelf shelf = shelfRepo.findById(id).orElseThrow(
-                () -> new ShelfNotFoundException("No shelf found with id "+id)
+        return toShelfResponse(getEntityById(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ShelfResponse> getAll(){
+        return repo.findAll()
+                .stream()
+                .map(this::toShelfResponse)
+                .toList();
+    }
+
+
+    @Transactional
+    public ShelfResponse update(Long id, ShelfRequest shelfRequest){
+        Shelf shelf = getEntityById(id);
+
+        shelf.setName(shelfRequest.name());
+        shelf.setMaxCapacity(shelfRequest.capacity());
+        shelf.setWarehouse(warehouseService.getReference(shelfRequest.warehouseId()));
+
+        entityAuditService.createSnapShot(
+                "ADMIN",
+                shelf.getId(),
+                EntityType.SHELF,
+                EntityActionType.UPDATE
         );
 
         return toShelfResponse(shelf);
     }
 
-    public List<ShelfResponse> getAll(){
-        return shelfRepo.findAll().stream()
-                .map(this::toShelfResponse).toList();
-    }
-
-
-    public void update(Long id, ShelfRequest shelfRequest){
-        Shelf shelf = shelfRepo.findById(id).orElseThrow( () -> new ShelfNotFoundException("No shelf found with id = "+id));
-
-        entityAuditService.createSnapShot("ADMIN",shelf.getId(), EntityType.SHELF, EntityActionType.UPDATE);
-
-        shelf.setName(shelfRequest.name());
-        shelf.setMaxCapacity(shelfRequest.capacity());
-        shelf.setWarehouse(warehouseService.getReference(shelfRequest.warehouseId()));
-        shelfRepo.save(shelf);
-    }
-
     public void delete(Long id){
-        Shelf shelf = shelfRepo.findById(id).orElseThrow(
-                () -> new ShelfNotFoundException("No shelf found with id = "+id)
+        Shelf shelf = getEntityById(id);
+
+        entityAuditService.createSnapShot(
+                "ADMIN",
+                shelf.getId(),
+                EntityType.SHELF,
+                EntityActionType.DELETE
         );
-        entityAuditService.createSnapShot("ADMIN",shelf.getId(), EntityType.SHELF, EntityActionType.DELETE);
-        shelfRepo.delete(shelf);
+
+        repo.delete(shelf);
     }
 
     //helper method to convert shelfReq to shelf
-    private Shelf toShelf(ShelfRequest req){
-        Warehouse warehouse =  warehouseService.getReference(req.warehouseId());
-        return new Shelf(warehouse, req.name(),req.capacity());
+    private Shelf toShelf(ShelfRequest req, Warehouse warehouse){
+        return new Shelf(warehouse, req.name(), req.capacity());
     }
     //helper method to convert shelf to response
     private ShelfResponse toShelfResponse(Shelf shelf){
@@ -75,19 +100,16 @@ public class ShelfService {
         );
     }
 
-    public boolean verifyShelf(Long id) {
-        return shelfRepo.existsById(id);
-    }
-
+    // alternative getEntityById there , deleting soon (for now 3 usages)
     public Shelf getShelfReference(Long id){
-        if(!shelfRepo.existsById(id)){
+        if(!repo.existsById(id)){
             throw new ShelfNotFoundException("No shelf found with id : "+id);
         }
-        return shelfRepo.getReferenceById(id);
+        return repo.getReferenceById(id);
     }
 
-    public Shelf getShelfById(Long id) {
-        return shelfRepo.findById(id).orElseThrow(
+    public Shelf getEntityById(Long id) {
+        return repo.findById(id).orElseThrow(
                 () -> new ShelfNotFoundException("No shelf found with id : "+id)
         );
     }
