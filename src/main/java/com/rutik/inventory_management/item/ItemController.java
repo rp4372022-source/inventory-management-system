@@ -1,6 +1,7 @@
 package com.rutik.inventory_management.item;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,18 +10,15 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/items")
 public class ItemController {
-    private final ItemService itemService;
 
-    public ItemController(ItemService itemService){
-        this.itemService = itemService;
-    }
+    private final ItemService itemService;
 
     @PostMapping
     public ResponseEntity<ItemResponse> addItem(@Valid @RequestBody ItemRequest request){
-//        return ResponseEntity.status(HttpStatus.CREATED).body(itemService.add(request));
         ItemResponse itemResponse = itemService.add(request);
 
         URI location = ServletUriComponentsBuilder
@@ -32,22 +30,22 @@ public class ItemController {
         return ResponseEntity.created(location).body(itemResponse);
     }
 
-    @GetMapping("/get/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ItemResponse> getItem(@PathVariable Long id){
         return ResponseEntity.status(HttpStatus.OK).body(itemService.getById(id));
     }
 
-    @GetMapping("/getall")
+    @GetMapping
     public ResponseEntity<List<ItemResponse>> getAll(){
-        return ResponseEntity.status(HttpStatus.OK).body(itemService.getAll());
+        return ResponseEntity.ok(itemService.getAll());
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<ItemResponse> updateItem(@PathVariable Long id,@Valid @RequestBody ItemRequest item){
-        return ResponseEntity.status(HttpStatus.OK).body(itemService.update(id, item));
+    @PutMapping("/{id}")
+    public ResponseEntity<ItemResponse> updateItem(@PathVariable Long id,@Valid @RequestBody ItemRequest request){
+        return ResponseEntity.ok(itemService.update(id, request));
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteItem(@PathVariable Long id){
         itemService.deleteById(id);
         return ResponseEntity.noContent().build();
