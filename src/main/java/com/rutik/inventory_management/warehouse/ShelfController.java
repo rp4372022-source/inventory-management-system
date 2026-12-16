@@ -3,6 +3,7 @@ package com.rutik.inventory_management.warehouse;
 import com.rutik.inventory_management.warehouse.dto.ShelfRequest;
 import com.rutik.inventory_management.warehouse.dto.ShelfResponse;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,12 +15,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/shelves")
 @RequiredArgsConstructor
-public class ShelfController {
+class ShelfController {
 
     private final ShelfService shelfService;
 
     @PostMapping
-    public ResponseEntity<ShelfResponse> add(@RequestBody ShelfRequest request){
+    ResponseEntity<ShelfResponse> create(@Valid @RequestBody ShelfRequest request){
         ShelfResponse shelfResponse = shelfService.add(request);
 
         URI location = ServletUriComponentsBuilder
@@ -32,22 +33,23 @@ public class ShelfController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ShelfResponse> get(@PathVariable Long id){
+    ResponseEntity<ShelfResponse> update(@PathVariable Long id){
         return ResponseEntity.ok(shelfService.getById(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ShelfResponse> set(@PathVariable Long id, @RequestBody ShelfRequest request){
+    ResponseEntity<ShelfResponse> set(@PathVariable Long id, @Valid @RequestBody ShelfRequest request){
         return ResponseEntity.ok(shelfService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id){
+    ResponseEntity<Void> delete(@PathVariable Long id){
+        shelfService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping
-    public ResponseEntity<List<ShelfResponse>> getAll(){
+    ResponseEntity<List<ShelfResponse>> getAll(){
         return ResponseEntity.ok(shelfService.getAll());
     }
 }
