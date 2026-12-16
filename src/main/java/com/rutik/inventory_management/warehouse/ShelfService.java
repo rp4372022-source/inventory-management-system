@@ -54,14 +54,13 @@ public class ShelfService {
                 .toList();
     }
 
-
     @Transactional
     public ShelfResponse update(Long id, ShelfRequest shelfRequest){
         Shelf shelf = getEntityById(id);
 
         shelf.setName(shelfRequest.name());
         shelf.setMaxCapacity(shelfRequest.capacity());
-        shelf.setWarehouse(warehouseService.getReference(shelfRequest.warehouseId()));
+        shelf.setWarehouse(warehouseService.getEntityById(shelfRequest.warehouseId()));
 
         entityAuditService.createSnapShot(
                 "ADMIN",

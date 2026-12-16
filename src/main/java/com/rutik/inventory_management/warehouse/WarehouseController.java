@@ -4,44 +4,50 @@ import com.rutik.inventory_management.warehouse.dto.AddWarehouseRequest;
 import com.rutik.inventory_management.warehouse.dto.WarehouseResponse;
 
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
-@RequestMapping("/warehouse")
+@RequestMapping("/warehouses")
 class WarehouseController {
 
-    private WarehouseService service;
+    private final WarehouseService service;
 
-    WarehouseController(WarehouseService service){
-        this.service = service;
-    }
-    //all mappings
-    @PostMapping("/add")
+    @PostMapping
     ResponseEntity<WarehouseResponse> add(@Valid @RequestBody AddWarehouseRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.add(request));
+        WarehouseResponse warehouseResponse = service.add(request);
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(warehouseResponse.id())
+                .toUri();
+        return ResponseEntity.created(location).body(warehouseResponse);
     }
 
-    @GetMapping("/get/{id}")
+    @GetMapping("/{id}")
     ResponseEntity<WarehouseResponse> get(@PathVariable Long id){
-        return ResponseEntity.status(HttpStatus.OK).body(service.get(id));
+        return ResponseEntity.ok(service.get(id));
     }
 
-    @GetMapping("/getall")
+    @GetMapping
     ResponseEntity<List<WarehouseResponse>> getAll(){
-        return ResponseEntity.status(HttpStatus.OK).body(service.getAll());
+        return ResponseEntity.ok(service.getAll());
     }
 
-    @PutMapping("/update/{id}")
+    @PutMapping("/{id}")
     ResponseEntity<WarehouseResponse> update(@PathVariable Long id, @Valid @RequestBody AddWarehouseRequest request){
-        return ResponseEntity.status(HttpStatus.OK).body(service.update(id, request));
+        return ResponseEntity.ok(service.update(id, request));
     }
 
-    @DeleteMapping("/delete/{id}")
-    ResponseEntity<WarehouseResponse> delete(@PathVariable Long id){
-        return ResponseEntity.status(HttpStatus.OK).body(service.delete(id));
+    @DeleteMapping("/{id}")
+    ResponseEntity<Void> delete(@PathVariable Long id){
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
