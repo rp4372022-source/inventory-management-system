@@ -34,10 +34,10 @@ public class Inventory {
 
     @Column(name = "item_quantity", nullable = false)
     @PositiveOrZero
-    private Integer quantity;
+    private Long quantity;
 
     //to store inv in db
-    public Inventory(Shelf shelf, Item item, Integer quantity) {
+    public Inventory(Shelf shelf, Item item, Long quantity) {
         this.shelf = shelf;
         this.item = item;
         this.quantity = quantity;

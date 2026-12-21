@@ -7,7 +7,7 @@ public record InventoryResponse(
         Long itemId,
         String sku,
         String itemName,
-        int itemQuantity,
+        Long itemQuantity,
         Long categoryId,
         String categoryName
 ) { }

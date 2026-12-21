@@ -1,6 +1,7 @@
 package com.rutik.inventory_management.inventory;
 
-import com.rutik.inventory_management.audit.ActionAuditType;
+import com.rutik.inventory_management.audit.AuditActionType;
+import com.rutik.inventory_management.audit.InventoryAuditRequest;
 import com.rutik.inventory_management.audit.InventoryAuditService;
 import com.rutik.inventory_management.inventory.exception.CapacityExceededException;
 import com.rutik.inventory_management.inventory.exception.InventoryNotFoundException;
@@ -8,48 +9,46 @@ import com.rutik.inventory_management.item.Item;
 import com.rutik.inventory_management.item.ItemService;
 import com.rutik.inventory_management.warehouse.Shelf;
 import com.rutik.inventory_management.warehouse.ShelfService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
 
+@RequiredArgsConstructor
 @Service
+@Transactional(readOnly = true)
 public class InventoryService {
-    private final InventoryRepo inventoryRepo;
+    private final InventoryRepo repo;
     private final ItemService itemService;
     private final ShelfService shelfService;
     private final InventoryAuditService inventoryAuditService;
 
-    InventoryService(InventoryRepo inventoryRepo, ItemService itemService, ShelfService shelfService, InventoryAuditService inventoryAuditService){
-        this.inventoryRepo = inventoryRepo;
-        this.itemService= itemService;
-        this.shelfService = shelfService;
-        this.inventoryAuditService = inventoryAuditService;
-    }
-
     @Transactional //ensures all or nothing, something goes wrong entire transaction get roll back
-    public void add(InventoryRequest request) {
+    public InventoryResponse add(InventoryRequest request) {
 
-        Item item = itemService.getItemReference(request.itemId());
-        Shelf shelf = shelfService.getShelfReference(request.shelfId());
+        Item item = itemService.getEntityById(request.itemId());
+        Shelf shelf = shelfService.getEntityById(request.shelfId());
 
-        List<Inventory> currentInventory = inventoryRepo.findByShelf_Id(request.shelfId());
+        List<Inventory> currentInventory = repo.findByShelf_Id(request.shelfId());
 
         // overall space taken on shelf
-        int currentAcquiredSpace  = currentInventory.stream()
-                .mapToInt(Inventory::getQuantity)
+        Long currentAcquiredSpace  = currentInventory.stream()
+                .mapToLong(Inventory::getQuantity)
                 .sum();
         // checking if new space overflows
-        int newAcquiredSpace = currentAcquiredSpace+request.itemQuantity();
+        long newAcquiredSpace = currentAcquiredSpace+request.itemQuantity();
         if( newAcquiredSpace > shelf.getMaxCapacity()){
             throw new CapacityExceededException("Not enough space for new quantity");
         }
 
         //get the item quantity
-        int currentItemQuantity  = currentInventory.stream()
+        long currentItemQuantity  = currentInventory.stream()
                 .filter(i -> Objects.equals(i.getItem().getId(),request.itemId()))
-                .mapToInt(Inventory::getQuantity)
+                .mapToLong(Inventory::getQuantity)
                 .findFirst()
                 .orElse(0);
         //finding current inventory to update or create new if not exist
@@ -60,37 +59,39 @@ public class InventoryService {
                     Inventory i = new Inventory();
                     i.setItem(item);
                     i.setShelf(shelf);
-                    i.setQuantity(0);
+                    i.setQuantity(0L);
                     return i;
                 });
         //updating quantity
         inventory.setQuantity(currentItemQuantity+request.itemQuantity());
 
-        inventoryRepo.save(inventory);
-        inventoryAuditService.createSnapShot(
-                "admin",
-                inventory,
-                shelf,item,
-                ActionAuditType.STOCK_ADDED,
-                (long)currentAcquiredSpace,
-                (long)newAcquiredSpace
+        inventory = repo.save(inventory);
+
+        inventoryAuditService.createSnapshot(
+                new InventoryAuditRequest(
+                    "admin",
+                    inventory,
+                    shelf,item,
+                    AuditActionType.STOCK_ADDED,
+                    currentAcquiredSpace,
+                    newAcquiredSpace
+                )
         );
+
+        return toInventoryResponse(inventory);
     }
 
     public InventoryResponse get(Long id){
-        Inventory inventory = inventoryRepo.findById(id).orElseThrow( () ->
-                new InventoryNotFoundException("No inventory found with id : "+id)
-        );
+        Inventory inventory = getEntityById(id);
         return toInventoryResponse(inventory);
     }
 
     @Transactional
-    public void update(Long id,InventoryRequest request){
-        Inventory inventory = inventoryRepo.findById(id).orElseThrow( () ->
-                new InventoryNotFoundException("No inventory found with id"+id)
-        );
+    public InventoryResponse update(Long id,InventoryRequest request){
+        Inventory inventory = getEntityById(id);
+
         //fetching early for audit purpose
-        int oldQuantity = inventory.getQuantity();
+        Long oldQuantity = inventory.getQuantity();
 
         //fetching fields
         Shelf shelf = shelfService.getShelfReference(request.shelfId());
@@ -104,17 +105,44 @@ public class InventoryService {
         inventory.setItem(itemService.getItemReference(request.itemId()));
         inventory.setShelf(shelfService.getShelfReference(request.shelfId()));
         inventory.setQuantity(request.itemQuantity());
-        inventoryRepo.save(inventory);
-        inventoryAuditService.createSnapShot("ADMIN",inventory,shelf, item, ActionAuditType.STOCK_MODIFIED, (long)oldQuantity, (long)request.itemQuantity());
-    }
-    public void delete(Long id){
-        inventoryRepo.deleteById(id);
+        repo.save(inventory);
+
+        inventoryAuditService.createSnapshot(
+                new InventoryAuditRequest(
+                        "ADMIN",
+                        inventory,
+                        shelf,
+                        item,
+                        AuditActionType.STOCK_MODIFIED,
+                        oldQuantity,
+                        request.itemQuantity()
+                )
+        );
+
+        return toInventoryResponse(inventory);
     }
 
-    public List<InventoryResponse> getAll(){
-        return inventoryRepo.findAll().stream()
-                .map(this::toInventoryResponse)
-                .toList();
+    @Transactional
+    public void delete(Long id){
+        Inventory inventory = getEntityById(id);
+
+        inventoryAuditService.createSnapshot(
+                new InventoryAuditRequest(
+                        "ADMIN",
+                        inventory,
+                        inventory.getShelf(),
+                        inventory.getItem(),
+                        AuditActionType.STOCK_REMOVED,
+                        inventory.getQuantity(),
+                        inventory.getQuantity()
+                )
+        );
+        repo.delete(inventory);
+    }
+
+    public Page<InventoryResponse> getAll(Pageable pageable){
+        return repo.findAll(pageable)
+                .map(this::toInventoryResponse);
     }
 
     private InventoryResponse toInventoryResponse(Inventory inventory){
@@ -128,6 +156,12 @@ public class InventoryService {
                 inventory.getQuantity(),
                 inventory.getItem().getCategory().getId(),
                 inventory.getItem().getCategory().getName()
+        );
+    }
+
+    public Inventory getEntityById(Long id){
+        return repo.findById(id)
+                .orElseThrow( () -> new InventoryNotFoundException("No inventory found with id"+id)
         );
     }
 }

@@ -1,41 +1,56 @@
 package com.rutik.inventory_management.inventory;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.util.List;
+import java.net.URI;
 
 @RestController
 @RequestMapping("/inventory")
+@RequiredArgsConstructor
 public class InventoryController {
-    private InventoryService inventoryService;
 
-    InventoryController(InventoryService inventoryService){
-        this.inventoryService = inventoryService;
+    private final InventoryService inventoryService;
+
+    @PostMapping
+    ResponseEntity<InventoryResponse> add(@Valid @RequestBody InventoryRequest request){
+        InventoryResponse response = inventoryService.add(request);
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.inventoryId())
+                .toUri();
+
+        return ResponseEntity.created(location).body(response);
     }
 
-    @PostMapping("/add")
-    public void add(@Valid @RequestBody InventoryRequest request){
-        inventoryService.add(request);
+    @GetMapping("/{id}")
+    ResponseEntity<InventoryResponse> get(@PathVariable Long id){
+        return ResponseEntity.ok(inventoryService.get(id));
     }
 
-    @GetMapping("/get/{id}")
-    public InventoryResponse get(@PathVariable Long id){
-        return inventoryService.get(id);
+    @PutMapping("/{id}")
+    ResponseEntity<InventoryResponse> set(@PathVariable Long id, @Valid @RequestBody InventoryRequest inventory){
+        return ResponseEntity.ok(inventoryService.update(id, inventory));
     }
 
-    @PutMapping("/set/{id}")
-    public void set(@Valid @PathVariable Long id, @Valid @RequestBody InventoryRequest inventory){
-        inventoryService.update(id, inventory);
-    }
-
-    @DeleteMapping("/delete/{id}")
-    public void delete(@Valid @PathVariable Long id){
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id){
         inventoryService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/getall")
-    public List<InventoryResponse> getAll(){
-        return inventoryService.getAll();
+    public Page<InventoryResponse> getAll(
+            @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+    ){
+        return inventoryService.getAll(pageable);
     }
 }

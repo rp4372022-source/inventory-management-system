@@ -1,21 +1,19 @@
 package com.rutik.inventory_management.inventory;
 
-//request DTO
-
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 
-//above java 17 we can use record for sending immutable data
-public record InventoryRequest(
+public record InventoryRequest( //above java 17 we can use record for sending immutable data
         @NotNull(message = "item id cannot be null")
-        @PositiveOrZero(message = "item id must be greater or equal to zero")
+        @Positive(message = "item id must be greater than zero")
         Long itemId,
 
         @NotNull(message = "shelf id cannot be blank")
-        @PositiveOrZero(message = "shelf id cannot be negative")
+        @Positive(message = "shelf id must be greater than zero")
         Long shelfId,
 
         @NotNull(message = "quantity cannot be null")
         @PositiveOrZero(message = "quantity must be greater or equal to zero")
-        int itemQuantity
+        Long itemQuantity
 ) {}
