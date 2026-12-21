@@ -27,7 +27,7 @@ class InventoryAuditController {
     @GetMapping
     ResponseEntity<Page<InventoryAudit>> getAll(
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
-            ){
+    ){
         return ResponseEntity.ok(service.getAll(pageable));
     }
 }
