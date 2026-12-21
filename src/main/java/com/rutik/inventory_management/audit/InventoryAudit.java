@@ -3,13 +3,11 @@ package com.rutik.inventory_management.audit;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Getter // no getter as record should be immutable
 @NoArgsConstructor
 @Entity
 @Table(name = "inventory_audit_log")
