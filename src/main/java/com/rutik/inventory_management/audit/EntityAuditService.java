@@ -1,23 +1,28 @@
 package com.rutik.inventory_management.audit;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Pageable;
 
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true) //Skips Hibernate Dirty Checking
 public class EntityAuditService {
 
-    private EntityAuditRepo repo;
+    private final EntityAuditRepo repo;
 
-    public EntityAuditService(EntityAuditRepo repo) {
-        this.repo = repo;
-    }
-
-    public void createSnapShot(String handler, Long id, EntityType entityType, EntityActionType entityActionType){
+    @Transactional
+    public void createSnapshot(
+            String handler,
+            Long entityId,
+            EntityType entityType,
+            EntityActionType entityActionType
+    ){
         EntityAudit log = new EntityAudit(
                 entityType,
-                id,
+                entityId,
                 entityActionType,
                 handler
         );
@@ -25,11 +30,12 @@ public class EntityAuditService {
         repo.save(log);
     }
 
-    public EntityAudit getEntityAuditLogById(Long id){
-        return repo.findById(id).orElseThrow( () -> new AuditNotFoundException("No audit found with id : "+id));
+    public EntityAudit getEntityAuditLogById(Long entityId){
+        return repo.findById(entityId)
+                .orElseThrow( () -> new AuditNotFoundException("No audit found with id : "+ entityId));
     }
 
-    public List<EntityAudit> getAll(){
-        return repo.findAll();
+    public Page<EntityAudit> getAll(Pageable pageable){
+        return repo.findAll(pageable);
     }
 }

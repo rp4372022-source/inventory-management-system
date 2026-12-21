@@ -45,7 +45,7 @@ public class InventoryAudit {
 
     @Enumerated(EnumType.STRING) //saves like string (default it saves in ORDINAL -> nums)
     @Column(nullable = false)
-    private ActionAuditType actionAuditType;
+    private AuditActionType auditActionType;
 
     @Column(nullable = false)
     private Long oldQuantity;
@@ -57,7 +57,19 @@ public class InventoryAudit {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    public InventoryAudit(String handler, Long inventoryId, Long itemId, String itemName, Long shelfId, String shelfName, Long warehouseId, String warehouseName, ActionAuditType actionAuditType, Long oldQuantity, Long newQuantity) {
+    public InventoryAudit(
+            String handler,
+            Long inventoryId,
+            Long itemId,
+            String itemName,
+            Long shelfId,
+            String shelfName,
+            Long warehouseId,
+            String warehouseName,
+            AuditActionType auditActionType,
+            Long oldQuantity,
+            Long newQuantity
+    ) {
         this.handler = handler;
         this.inventoryId = inventoryId;
         this.itemId = itemId;
@@ -66,7 +78,7 @@ public class InventoryAudit {
         this.shelfName = shelfName;
         this.warehouseId = warehouseId;
         this.warehouseName = warehouseName;
-        this.actionAuditType = actionAuditType;
+        this.auditActionType = auditActionType;
         this.oldQuantity = oldQuantity;
         this.newQuantity = newQuantity;
     }
