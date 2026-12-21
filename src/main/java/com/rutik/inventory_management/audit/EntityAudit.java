@@ -35,7 +35,7 @@ public class EntityAudit {
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
-    private LocalDateTime timeStamp;
+    private LocalDateTime createdAt;
 
     public EntityAudit(EntityType entityType, Long entityId, EntityActionType entityActionType, String handler) {
         this.entityType = entityType;
