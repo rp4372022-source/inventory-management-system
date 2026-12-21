@@ -1,11 +1,11 @@
 package com.rutik.inventory_management.category;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public record CategoryRequest (
-        @NotNull(message = "category cannot be null")
         @NotBlank(message = "category cannot be blank")
+        @Size(max = 50, message = "Category name cannot exceed 50 characters")
         String categoryName
 ){
 }

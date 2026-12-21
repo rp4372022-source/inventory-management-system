@@ -4,74 +4,86 @@ import com.rutik.inventory_management.audit.EntityActionType;
 import com.rutik.inventory_management.audit.EntityAuditService;
 import com.rutik.inventory_management.audit.EntityType;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
-@RequiredArgsConstructor
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CategoryService {
-    // making fields final so requiredargsconstructor can inject it
+
     private final CategoryRepo repo;
     private final EntityAuditService entityAuditService;
 
+    @Transactional
     public CategoryResponse add(CategoryRequest request){
-        String categoryName = request.categoryName().toLowerCase();
+        String categoryName = request.categoryName().toLowerCase().strip();
         if(repo.existsByName(categoryName)){
             throw new CategoryAlreadyExistsException("Category already exist with name : "+categoryName);
         }
-        Category category = new Category();
-        category.setName(categoryName);
-        category = repo.save(category);
 
-        entityAuditService.createSnapShot("ADMIN",category.getId(),EntityType.CATEGORY, EntityActionType.CREATE);
+        Category category = repo.save(new Category(categoryName));
+
+        entityAuditService.createSnapshot(
+                "ADMIN",
+                category.getId(),
+                EntityType.CATEGORY,
+                EntityActionType.CREATE
+        );
+
         return new CategoryResponse(category.getId(),category.getName());
     }
 
     public CategoryResponse get(Long id){
-        Category category = repo.findById(id).orElseThrow(
-                () -> new CategoryNotFoundException("No category found with id :"+id)
-        );
-        //saving a
+        Category category = getEntityById(id);
         return new CategoryResponse(category.getId(), category.getName());
     }
-
-    public List<CategoryResponse> getAll(){
-        return repo.findAll().stream()
-                .map(c -> new CategoryResponse(c.getId(),c.getName()))
-                .toList();
+    public Page<CategoryResponse> getAll(Pageable pageable){
+        return repo.findAll(pageable)
+                .map(c -> new CategoryResponse(c.getId(), c.getName())); //page itself has built in map so no need to collect
     }
 
+    @Transactional
     public CategoryResponse update(Long id, CategoryRequest request){
 
-        Category category = repo.findById(id).orElseThrow(
-                () -> new CategoryNotFoundException("No category found with id :"+id)
+        Category category = getEntityById(id);
+        String categoryName = request.categoryName().toLowerCase().strip();
+        if(category.getName().equals(categoryName)){
+            return new CategoryResponse(category.getId(), category.getName());
+        }
+        if(repo.existsByName(categoryName)){
+            throw new CategoryAlreadyExistsException("Category already exist with name : "+categoryName);
+        }
+
+        category.setName(categoryName);
+
+        entityAuditService.createSnapshot(
+                "ADMIN",
+                category.getId(),
+                EntityType.CATEGORY,
+                EntityActionType.UPDATE
         );
 
-        String categoryName = request.categoryName().toLowerCase();
-        category.setName(categoryName);
-        repo.save(category);
-
-        entityAuditService.createSnapShot("ADMIN",category.getId(),EntityType.CATEGORY, EntityActionType.UPDATE);
         return new CategoryResponse(category.getId(), category.getName());
     }
 
-    public CategoryResponse delete(Long id){
-        Category category = repo.findById(id).orElseThrow(
-                () -> new CategoryNotFoundException("No category found with id :"+id)
+    @Transactional
+    public void delete(Long id){
+        Category category = getEntityById(id);
+        repo.delete(category);
+
+        entityAuditService.createSnapshot(
+                "ADMIN",
+                category.getId(),
+                EntityType.CATEGORY,
+                EntityActionType.DELETE
         );
-        repo.deleteById(id);
-
-        entityAuditService.createSnapShot("ADMIN",category.getId(),EntityType.CATEGORY, EntityActionType.DELETE);
-        return new CategoryResponse(category.getId(),category.getName());
     }
 
-    public Category getReference(Long id) {
-        return repo.getReferenceById(id);
-    }
-
-    // for other services to access
     public Category getEntityById(Long id) {
-        return repo.findById(id).orElseThrow(() -> new CategoryNotFoundException("No category found with id :"+id));
+        return repo.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException("No category found with id :"+id));
     }
 }
