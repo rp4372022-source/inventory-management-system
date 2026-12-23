@@ -3,8 +3,7 @@ package com.rutik.inventory_management.inventory;
 import com.rutik.inventory_management.audit.AuditActionType;
 import com.rutik.inventory_management.audit.InventoryAuditRequest;
 import com.rutik.inventory_management.audit.InventoryAuditService;
-import com.rutik.inventory_management.inventory.exception.CapacityExceededException;
-import com.rutik.inventory_management.inventory.exception.InventoryNotFoundException;
+import com.rutik.inventory_management.inventory.exception.*;
 import com.rutik.inventory_management.item.Item;
 import com.rutik.inventory_management.item.ItemService;
 import com.rutik.inventory_management.warehouse.Shelf;
@@ -14,9 +13,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Objects;
 
 @RequiredArgsConstructor
 @Service
@@ -30,51 +26,34 @@ public class InventoryService {
     @Transactional //ensures all or nothing, something goes wrong entire transaction get roll back
     public InventoryResponse add(InventoryRequest request) {
 
+        if(repo.existsByItem_IdAndShelf_Id(request.itemId(), request.shelfId())){
+            throw new InventoryAlreadyExistsException("Inventory found with shelf id :"+request.shelfId()+", Item id :"+request.itemId());
+        }
+
         Item item = itemService.getEntityById(request.itemId());
         Shelf shelf = shelfService.getEntityById(request.shelfId());
 
-        List<Inventory> currentInventory = repo.findByShelf_Id(request.shelfId());
+        long acquiredSpaceOnCurrentShelf = getAcquiredSpaceOnShelf(shelf.getId());
 
-        // overall space taken on shelf
-        Long currentAcquiredSpace  = currentInventory.stream()
-                .mapToLong(Inventory::getQuantity)
-                .sum();
-        // checking if new space overflows
-        long newAcquiredSpace = currentAcquiredSpace+request.itemQuantity();
-        if( newAcquiredSpace > shelf.getMaxCapacity()){
+        if(acquiredSpaceOnCurrentShelf + request.itemQuantity() > shelf.getMaxCapacity()){
             throw new CapacityExceededException("Not enough space for new quantity");
         }
 
-        //get the item quantity
-        long currentItemQuantity  = currentInventory.stream()
-                .filter(i -> Objects.equals(i.getItem().getId(),request.itemId()))
-                .mapToLong(Inventory::getQuantity)
-                .findFirst()
-                .orElse(0);
-        //finding current inventory to update or create new if not exist
-        Inventory inventory = currentInventory.stream()
-                .filter(e -> Objects.equals(e.getItem().getId(), request.itemId()))
-                .findFirst()
-                .orElseGet( () -> {
-                    Inventory i = new Inventory();
-                    i.setItem(item);
-                    i.setShelf(shelf);
-                    i.setQuantity(0L);
-                    return i;
-                });
-        //updating quantity
-        inventory.setQuantity(currentItemQuantity+request.itemQuantity());
-
-        inventory = repo.save(inventory);
+        Inventory inventory = repo.save(
+                new Inventory(
+                    shelf,
+                    item,
+                    request.itemQuantity()
+                )
+        );
 
         inventoryAuditService.createSnapshot(
                 new InventoryAuditRequest(
-                    "admin",
-                    inventory,
-                    shelf,item,
-                    AuditActionType.STOCK_ADDED,
-                    currentAcquiredSpace,
-                    newAcquiredSpace
+                        "ADMIN",
+                        inventory,
+                        AuditActionType.INVENTORY_ADDED,
+                        0L,
+                        request.itemQuantity()
                 )
         );
 
@@ -87,35 +66,52 @@ public class InventoryService {
     }
 
     @Transactional
-    public InventoryResponse update(Long id,InventoryRequest request){
+    public InventoryResponse addStock(Long id,Long newQuantity){
         Inventory inventory = getEntityById(id);
+        // fetch the current quantity on the shelf on which item is currently sitting
+        long oldQuantity = getAcquiredSpaceOnShelf(inventory.getShelf().getId());
 
-        //fetching early for audit purpose
-        Long oldQuantity = inventory.getQuantity();
-
-        //fetching fields
-        Shelf shelf = shelfService.getShelfReference(request.shelfId());
-        Item item = itemService.getItemReference(request.itemId());
-        //check for capacity
-        if(request.itemQuantity() >= shelf.getMaxCapacity()){
+        //check if capacity exceeds
+        if(oldQuantity + newQuantity > inventory.getShelf().getMaxCapacity()){
             throw new CapacityExceededException("Not enough space for new quantity");
         }
-
-        //setting fields
-        inventory.setItem(itemService.getItemReference(request.itemId()));
-        inventory.setShelf(shelfService.getShelfReference(request.shelfId()));
-        inventory.setQuantity(request.itemQuantity());
-        repo.save(inventory);
+        // if new stock fits in capacity then update item quantity -> on inventory + newly requested
+        long oldItemQuantity = inventory.getQuantity();
+        long newItemQuantity = oldItemQuantity+newQuantity;
+        inventory.setQuantity(newItemQuantity); //dirty checking auto saves it
 
         inventoryAuditService.createSnapshot(
                 new InventoryAuditRequest(
                         "ADMIN",
                         inventory,
-                        shelf,
-                        item,
-                        AuditActionType.STOCK_MODIFIED,
-                        oldQuantity,
-                        request.itemQuantity()
+                        AuditActionType.STOCK_ADDED,
+                        oldItemQuantity,
+                        newItemQuantity
+                )
+        );
+
+        return toInventoryResponse(inventory);
+    }
+
+    @Transactional
+    public InventoryResponse removeStock(Long id,Long removingQuantity){
+        Inventory inventory = getEntityById(id);
+
+        // if new stock fits in capacity then update item quantity -> on inventory + newly requested
+        long oldItemQuantity = inventory.getQuantity();
+        long newItemQuantity = oldItemQuantity-removingQuantity;
+        if(newItemQuantity < 0){
+            throw new CapacityUnderFlowException("quantity cannot be less than zero");
+        }
+        inventory.setQuantity(newItemQuantity); //dirty checking auto saves it
+
+        inventoryAuditService.createSnapshot(
+                new InventoryAuditRequest(
+                        "ADMIN",
+                        inventory,
+                        AuditActionType.STOCK_REMOVED,
+                        oldItemQuantity,
+                        newItemQuantity
                 )
         );
 
@@ -124,17 +120,20 @@ public class InventoryService {
 
     @Transactional
     public void delete(Long id){
+        //for delete the stock must be zero
+
         Inventory inventory = getEntityById(id);
+        if(inventory.getQuantity() > 0){
+            throw new StockExistsException("Stock still present : "+inventory.getQuantity());
+        }
 
         inventoryAuditService.createSnapshot(
                 new InventoryAuditRequest(
                         "ADMIN",
                         inventory,
-                        inventory.getShelf(),
-                        inventory.getItem(),
-                        AuditActionType.STOCK_REMOVED,
-                        inventory.getQuantity(),
-                        inventory.getQuantity()
+                        AuditActionType.INVENTORY_REMOVED,
+                        0L,
+                        0L
                 )
         );
         repo.delete(inventory);
@@ -167,5 +166,12 @@ public class InventoryService {
         return repo.findById(id)
                 .orElseThrow( () -> new InventoryNotFoundException("No inventory found with id"+id)
         );
+    }
+
+    private long getAcquiredSpaceOnShelf(Long id){
+        return repo.findByShelf_Id(id)
+                .stream()
+                .mapToLong(Inventory::getQuantity)
+                .sum();
     }
 }
