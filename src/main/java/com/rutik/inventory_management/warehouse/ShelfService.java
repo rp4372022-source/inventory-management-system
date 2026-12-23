@@ -9,13 +9,14 @@ import com.rutik.inventory_management.warehouse.exception.ShelfAlreadyExistsExce
 import com.rutik.inventory_management.warehouse.exception.ShelfNotFoundException;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @RequiredArgsConstructor
 @Service
+@Transactional(readOnly = true)
 public class ShelfService {
 
     private final ShelfRepo repo;
@@ -31,7 +32,7 @@ public class ShelfService {
         Warehouse warehouse = warehouseService.getEntityById(request.warehouseId());
         Shelf savedShelf = repo.save(toShelf(request, warehouse));
 
-        entityAuditService.createSnapShot(
+        entityAuditService.createSnapshot(
                 "ADMIN",
                 savedShelf.getId(),
                 EntityType.SHELF,
@@ -41,17 +42,13 @@ public class ShelfService {
         return toShelfResponse(savedShelf);
     }
 
-    @Transactional(readOnly = true)
     public ShelfResponse getById(Long id){
         return toShelfResponse(getEntityById(id));
     }
 
-    @Transactional(readOnly = true)
-    public List<ShelfResponse> getAll(){
-        return repo.findAll()
-                .stream()
-                .map(this::toShelfResponse)
-                .toList();
+    public Page<ShelfResponse> getAll(Pageable pageable){
+        return repo.findAll(pageable)
+                .map(this::toShelfResponse);
     }
 
     @Transactional
@@ -62,7 +59,7 @@ public class ShelfService {
         shelf.setMaxCapacity(shelfRequest.capacity());
         shelf.setWarehouse(warehouseService.getEntityById(shelfRequest.warehouseId()));
 
-        entityAuditService.createSnapShot(
+        entityAuditService.createSnapshot(
                 "ADMIN",
                 shelf.getId(),
                 EntityType.SHELF,
@@ -72,10 +69,11 @@ public class ShelfService {
         return toShelfResponse(shelf);
     }
 
+    @Transactional
     public void delete(Long id){
         Shelf shelf = getEntityById(id);
 
-        entityAuditService.createSnapShot(
+        entityAuditService.createSnapshot(
                 "ADMIN",
                 shelf.getId(),
                 EntityType.SHELF,
@@ -97,14 +95,6 @@ public class ShelfService {
                 shelf.getName(),
                 shelf.getMaxCapacity()
         );
-    }
-
-    // alternative getEntityById there , deleting soon (for now 3 usages)
-    public Shelf getShelfReference(Long id){
-        if(!repo.existsById(id)){
-            throw new ShelfNotFoundException("No shelf found with id : "+id);
-        }
-        return repo.getReferenceById(id);
     }
 
     public Shelf getEntityById(Long id) {

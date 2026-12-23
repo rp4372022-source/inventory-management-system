@@ -13,19 +13,19 @@ public class InventoryAuditService {
     private final InventoryAuditRepo repo;
 
     @Transactional
-    public void createSnapshot(InventoryAuditRequest inventoryAuditRequest){
+    public void createSnapshot(InventoryAuditRequest request){
         InventoryAudit audit = new InventoryAudit(
-                inventoryAuditRequest.handler(),
-                inventoryAuditRequest.inventory().getId(),
-                inventoryAuditRequest.item().getId(),
-                inventoryAuditRequest.item().getName(),
-                inventoryAuditRequest.shelf().getId(),
-                inventoryAuditRequest.shelf().getName(),
-                inventoryAuditRequest.shelf().getWarehouse().getId(),
-                inventoryAuditRequest.shelf().getWarehouse().getName(),
-                inventoryAuditRequest.auditActionType(),
-                inventoryAuditRequest.oldQuantity(),
-                inventoryAuditRequest.newQuantity()
+                request.handler(),
+                request.inventory().getId(),
+                request.inventory().getItem().getId(),
+                request.inventory().getItem().getName(),
+                request.inventory().getShelf().getId(),
+                request.inventory().getShelf().getName(),
+                request.inventory().getShelf().getWarehouse().getId(),
+                request.inventory().getShelf().getWarehouse().getName(),
+                request.auditActionType(),
+                request.oldQuantity(),
+                request.newQuantity()
         );
 
         repo.save(audit);

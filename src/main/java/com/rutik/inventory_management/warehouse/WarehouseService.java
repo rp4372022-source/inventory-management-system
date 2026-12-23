@@ -8,13 +8,14 @@ import com.rutik.inventory_management.warehouse.dto.WarehouseResponse;
 import com.rutik.inventory_management.warehouse.exception.WarehouseAlreadyExistException;
 import com.rutik.inventory_management.warehouse.exception.WarehouseNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @RequiredArgsConstructor
 @Service
+@Transactional(readOnly = true)
 public class WarehouseService {
 
     private final WarehouseRepo repo;
@@ -31,7 +32,7 @@ public class WarehouseService {
             );
         }
         warehouse = repo.save(toWarehouse(request));
-        entityAuditService.createSnapShot(
+        entityAuditService.createSnapshot(
                 "ADMIN",
                 warehouse.getId(),
                 EntityType.WAREHOUSE,
@@ -41,16 +42,13 @@ public class WarehouseService {
         return toWarehouseResponse(warehouse);
     }
 
-    @Transactional(readOnly = true)
     public WarehouseResponse get(Long id){
         return toWarehouseResponse(getEntityById(id));
     }
 
-    @Transactional(readOnly = true)
-    public List<WarehouseResponse> getAll(){
-        return repo.findAll().stream()
-                .map(this::toWarehouseResponse)
-                .toList();
+    public Page<WarehouseResponse> getAll(Pageable pageable){
+        return repo.findAll(pageable)
+                .map(this::toWarehouseResponse);
     }
 
     @Transactional
@@ -60,7 +58,7 @@ public class WarehouseService {
         existingWarehouse.setName(request.name());
         existingWarehouse.setCode(request.code());
 
-        entityAuditService.createSnapShot(
+        entityAuditService.createSnapshot(
                 "ADMIN"
                 ,existingWarehouse.getId(),
                 EntityType.WAREHOUSE,
@@ -76,7 +74,7 @@ public class WarehouseService {
 
         repo.deleteById(id);
 
-        entityAuditService.createSnapShot(
+        entityAuditService.createSnapshot(
                 "ADMIN",
                 warehouse.getId(),
                 EntityType.WAREHOUSE,
@@ -90,11 +88,6 @@ public class WarehouseService {
     }
     public Warehouse toWarehouse(AddWarehouseRequest request){
         return new Warehouse(request.name(), request.code());
-    }
-
-    public Warehouse getReference(Long id) {
-        return repo.findById(id)
-                .orElseThrow( () -> new WarehouseNotFoundException("No warehouse found with id : "+id));
     }
 
     public Warehouse getEntityById(Long id) {

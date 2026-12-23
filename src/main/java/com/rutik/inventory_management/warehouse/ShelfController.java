@@ -5,12 +5,15 @@ import com.rutik.inventory_management.warehouse.dto.ShelfResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/shelves")
@@ -49,7 +52,9 @@ class ShelfController {
     }
 
     @GetMapping
-    ResponseEntity<List<ShelfResponse>> getAll(){
-        return ResponseEntity.ok(shelfService.getAll());
+    ResponseEntity<Page<ShelfResponse>> getAll(
+            @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC)Pageable pageable
+            ){
+        return ResponseEntity.ok(shelfService.getAll(pageable));
     }
 }

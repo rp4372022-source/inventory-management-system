@@ -3,9 +3,9 @@ package com.rutik.inventory_management.supplier;
 import com.rutik.inventory_management.audit.EntityActionType;
 import com.rutik.inventory_management.audit.EntityAuditService;
 import com.rutik.inventory_management.audit.EntityType;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +25,7 @@ public class SupplierService {
         }
 
         Supplier supplier = repo.save(toSupplier(request));
-        entityAuditService.createSnapShot("ADMIN",supplier.getId(), EntityType.SUPPLIER, EntityActionType.CREATE);
+        entityAuditService.createSnapshot("ADMIN",supplier.getId(), EntityType.SUPPLIER, EntityActionType.CREATE);
         return toSupplierResponse(supplier);
     }
 
@@ -35,8 +35,9 @@ public class SupplierService {
         ));
     }
 
-    public List<SupplierResponse> getAll(){
-        return repo.findAll().stream().map(this::toSupplierResponse).toList();
+    public Page<SupplierResponse> getAll(Pageable pageable){
+        return repo.findAll(pageable)
+                .map(this::toSupplierResponse);
     }
 
     @Transactional
@@ -50,7 +51,7 @@ public class SupplierService {
         supplier.setContactNumber(request.contactNumber());
         supplier.setEmail(request.email());
 
-        entityAuditService.createSnapShot("ADMIN",supplier.getId(), EntityType.SUPPLIER, EntityActionType.UPDATE);
+        entityAuditService.createSnapshot("ADMIN",supplier.getId(), EntityType.SUPPLIER, EntityActionType.UPDATE);
         return toSupplierResponse(repo.save(supplier));
     }
 
@@ -61,7 +62,7 @@ public class SupplierService {
         );
         repo.deleteById(id);
 
-        entityAuditService.createSnapShot("ADMIN",supplier.getId(), EntityType.SUPPLIER, EntityActionType.DELETE);
+        entityAuditService.createSnapshot("ADMIN",supplier.getId(), EntityType.SUPPLIER, EntityActionType.DELETE);
         return toSupplierResponse(supplier);
     }
 
@@ -85,13 +86,6 @@ public class SupplierService {
                 supplier.getContactNumber(),
                 supplier.getEmail()
         );
-    }
-
-    public Supplier getReference(Long id) {
-        if(!repo.existsById(id)){
-            throw new SupplierNotFoundException("No supplier found with id : "+id);
-        }
-        return repo.getReferenceById(id);
     }
 
     public Supplier getEntityById(Long id) {

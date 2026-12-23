@@ -10,10 +10,10 @@ import com.rutik.inventory_management.item.exception.ItemNotFoundException;
 import com.rutik.inventory_management.supplier.Supplier;
 import com.rutik.inventory_management.supplier.SupplierService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @RequiredArgsConstructor
 @Service
@@ -35,7 +35,7 @@ public class ItemService {
 
         Item item = repo.save(toItem(request, category, supplier));
 
-        entityAuditService.createSnapShot(
+        entityAuditService.createSnapshot(
                 "ADMIN",
                 item.getId(),
                 EntityType.ITEM,
@@ -50,11 +50,9 @@ public class ItemService {
     }
 
     @Transactional(readOnly = true)
-    public List<ItemResponse> getAll() {
-        return repo.findAll()
-                .stream()
-                .map(this::toItemResponse)
-                .toList();
+    public Page<ItemResponse> getAll(Pageable pageable) {
+        return repo.findAll(pageable)
+                .map(this::toItemResponse);
     }
 
     @Transactional
@@ -69,7 +67,7 @@ public class ItemService {
         existingItem.setSupplier(supplierService.getEntityById(itemReq.supplierId()));
 
         //creating snapshot and returning item response
-        entityAuditService.createSnapShot(
+        entityAuditService.createSnapshot(
                 "ADMIN",
                 existingItem.getId(),
                 EntityType.ITEM,
@@ -83,7 +81,7 @@ public class ItemService {
     public void deleteById(Long id) {
         Item item = getEntityById(id);
         repo.delete(item);
-        entityAuditService.createSnapShot(
+        entityAuditService.createSnapshot(
                 "ADMIN",
                 item.getId(),
                 EntityType.ITEM,
@@ -115,14 +113,6 @@ public class ItemService {
                 item.getSupplier().getId(),
                 item.getSupplier().getName()
         );
-    }
-
-    //deleting soon as we have getEntityById now (3 usages showing, deleting now can cuz breakdown)
-    public Item getItemReference(Long id) {
-        if (!repo.existsById(id)) {
-            throw new ItemNotFoundException("No item found with id : " + id);
-        }
-        return repo.getReferenceById(id);
     }
 
     // helper method so other services can access Item

@@ -5,12 +5,15 @@ import com.rutik.inventory_management.warehouse.dto.WarehouseResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
@@ -36,8 +39,10 @@ class WarehouseController {
     }
 
     @GetMapping
-    ResponseEntity<List<WarehouseResponse>> getAll(){
-        return ResponseEntity.ok(service.getAll());
+    ResponseEntity<Page<WarehouseResponse>> getAll(
+            @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC)Pageable pageable
+    ){
+        return ResponseEntity.ok(service.getAll(pageable));
     }
 
     @PutMapping("/{id}")

@@ -2,13 +2,16 @@ package com.rutik.inventory_management.item;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
@@ -36,8 +39,10 @@ public class ItemController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ItemResponse>> getAll(){
-        return ResponseEntity.ok(itemService.getAll());
+    public ResponseEntity<Page<ItemResponse>> getAll(
+            @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC)Pageable pageable
+            ){
+        return ResponseEntity.ok(itemService.getAll(pageable));
     }
 
     @PutMapping("/{id}")
