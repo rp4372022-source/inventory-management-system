@@ -167,7 +167,7 @@ public class InventoryService {
                 .orElseThrow( () -> new InventoryNotFoundException("No inventory found with id"+id)
         );
     }
-
+    //do we need transactional here?
     private long getAcquiredSpaceOnShelf(Long id){
         return repo.findByShelf_Id(id)
                 .stream()

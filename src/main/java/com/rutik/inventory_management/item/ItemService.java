@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 @Service
+@Transactional(readOnly = true)
 public class ItemService {
 
     private final ItemRepo repo;
@@ -44,12 +45,10 @@ public class ItemService {
         return toItemResponse(item);
     }
 
-    @Transactional(readOnly = true) //so everything loads in 1 go with entity graph
     public ItemResponse getById(Long id) {
         return toItemResponse(getEntityById(id));
     }
 
-    @Transactional(readOnly = true)
     public Page<ItemResponse> getAll(Pageable pageable) {
         return repo.findAll(pageable)
                 .map(this::toItemResponse);
