@@ -2,6 +2,8 @@ package com.rutik.inventory_management.inventory;
 
 public record InventoryResponse(
         Long inventoryId,
+        Long warehouseId,
+        String warehouseName,
         Long shelfId,
         String shelfName,
         Long itemId,
@@ -9,5 +11,8 @@ public record InventoryResponse(
         String itemName,
         Long itemQuantity,
         Long categoryId,
-        String categoryName
+        String categoryName,
+        Long supplierId,
+        String supplierName
+
 ) { }

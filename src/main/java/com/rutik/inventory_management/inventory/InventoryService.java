@@ -148,6 +148,8 @@ public class InventoryService {
     private InventoryResponse toInventoryResponse(Inventory inventory){
         return new InventoryResponse(
                 inventory.getId(),
+                inventory.getShelf().getWarehouse().getId(),
+                inventory.getShelf().getWarehouse().getName(),
                 inventory.getShelf().getId(),
                 inventory.getShelf().getName(),
                 inventory.getItem().getId(),
@@ -155,7 +157,9 @@ public class InventoryService {
                 inventory.getItem().getName(),
                 inventory.getQuantity(),
                 inventory.getItem().getCategory().getId(),
-                inventory.getItem().getCategory().getName()
+                inventory.getItem().getCategory().getName(),
+                inventory.getItem().getSupplier().getId(),
+                inventory.getItem().getSupplier().getName()
         );
     }
 
