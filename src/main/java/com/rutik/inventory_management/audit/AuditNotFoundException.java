@@ -1,6 +1,8 @@
 package com.rutik.inventory_management.audit;
 
-public class AuditNotFoundException extends RuntimeException {
+import com.rutik.inventory_management.exception.ResourceNotFoundException;
+
+public class AuditNotFoundException extends ResourceNotFoundException {
     public AuditNotFoundException(String message) {
         super(message);
     }

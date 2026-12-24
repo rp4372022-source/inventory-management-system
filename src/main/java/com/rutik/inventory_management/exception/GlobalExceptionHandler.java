@@ -3,6 +3,7 @@ package com.rutik.inventory_management.exception;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -19,7 +20,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorDetails> handleExceptions(
             Exception e, WebRequest r
     ){
-        logger.warn("[Error] : ",e);
+        logger.error("[Error] : ",e);
         ErrorDetails error = new ErrorDetails(
                 e.getMessage(),
                 r.getDescription(false),
@@ -27,5 +28,36 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorDetails> handleResourceNotFoundException(
+            ResourceNotFoundException ex,
+            WebRequest r
+    ){
+//        logger.warn("[Error] : ",ex); // it will print the stack and will fill the logs with traces
+        logger.warn("Resource not found :{}",ex.getMessage());
+        ErrorDetails errorDetails = new ErrorDetails(
+                ex.getMessage(),
+                r.getDescription(false),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorDetails);
+    }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ErrorDetails> handleDuplicateResourceException(
+            DuplicateResourceException ex,
+            WebRequest r
+    ){
+        logger.warn("Duplicate resources :{}",ex.getMessage());
+        ErrorDetails errorDetails = new ErrorDetails(
+                ex.getMessage(),
+                r.getDescription(false),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorDetails);
     }
 }

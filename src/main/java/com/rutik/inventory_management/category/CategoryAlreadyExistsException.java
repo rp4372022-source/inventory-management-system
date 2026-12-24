@@ -1,6 +1,8 @@
 package com.rutik.inventory_management.category;
 
-public class CategoryAlreadyExistsException extends RuntimeException {
+import com.rutik.inventory_management.exception.DuplicateResourceException;
+
+public class CategoryAlreadyExistsException extends DuplicateResourceException {
     public CategoryAlreadyExistsException(String message) {
         super(message);
     }

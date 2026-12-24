@@ -1,6 +1,8 @@
 package com.rutik.inventory_management.category;
 
-public class CategoryNotFoundException extends RuntimeException {
+import com.rutik.inventory_management.exception.ResourceNotFoundException;
+
+public class CategoryNotFoundException extends ResourceNotFoundException {
     public CategoryNotFoundException(String message) {
         super(message);
     }

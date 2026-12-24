@@ -1,6 +1,8 @@
 package com.rutik.inventory_management.inventory.exception;
 
-public class InventoryAlreadyExistsException extends RuntimeException {
+import com.rutik.inventory_management.exception.DuplicateResourceException;
+
+public class InventoryAlreadyExistsException extends DuplicateResourceException {
     public InventoryAlreadyExistsException(String message) {
         super(message);
     }
