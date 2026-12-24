@@ -1,5 +1,7 @@
 package com.rutik.inventory_management.exception;
 
+import com.rutik.inventory_management.inventory.exception.CapacityExceededException;
+import org.apache.coyote.Request;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -59,5 +61,19 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorDetails);
+    }
+
+    @ExceptionHandler(CapacityExceededException.class)
+    public ResponseEntity<ErrorDetails> handleCapacityExceededException(
+            CapacityExceededException ex,
+            WebRequest r
+    ){
+        ErrorDetails errorDetails = new ErrorDetails(
+                ex.getMessage(),
+                r.getDescription(false),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDetails);
     }
 }
