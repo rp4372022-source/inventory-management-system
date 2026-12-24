@@ -39,13 +39,5 @@ public class ShelfServiceTest {
 
         verify(repo).existsByWarehouse_IdAndNameIgnoreCase(2L,"Shelf-P1");
         verify(repo, never()).save(any());
-//        Warehouse warehouse = new Warehouse("Navi Mumbai Central Hub1","WH-NM-02");
-//        warehouse.setId(2L);
-//        Shelf shelf = new Shelf(warehouse,"Shelf-P1",20);
-//
-//        when()
-//        when(warehouseService.getEntityById(2L)).thenReturn(warehouse);
-//        when(repo.save(any(Shelf.class))).thenReturn(new Shelf());
-
     }
 }
