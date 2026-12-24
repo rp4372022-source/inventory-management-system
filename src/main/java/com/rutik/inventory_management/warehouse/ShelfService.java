@@ -25,8 +25,8 @@ public class ShelfService {
 
     @Transactional
     public ShelfResponse add(ShelfRequest request){
-        if(repo.existsByNameIgnoreCase(request.name().strip())){
-            throw new ShelfAlreadyExistsException("Shelf already exists with name : "+request.name());
+        if(repo.existsByWarehouse_IdAndNameIgnoreCase(request.warehouseId(), request.name().strip())){
+            throw new ShelfAlreadyExistsException("Shelf already exists in warehouse with name : "+request.name());
         }
 
         Warehouse warehouse = warehouseService.getEntityById(request.warehouseId());
