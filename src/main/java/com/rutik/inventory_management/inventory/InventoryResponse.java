@@ -4,6 +4,7 @@ public record InventoryResponse(
         Long inventoryId,
         Long warehouseId,
         String warehouseName,
+        String warehouseCode,
         Long shelfId,
         String shelfName,
         Long itemId,

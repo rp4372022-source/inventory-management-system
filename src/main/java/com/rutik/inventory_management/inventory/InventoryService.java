@@ -149,6 +149,7 @@ public class InventoryService {
                 inventory.getId(),
                 inventory.getShelf().getWarehouse().getId(),
                 inventory.getShelf().getWarehouse().getName(),
+                inventory.getShelf().getWarehouse().getCode(),
                 inventory.getShelf().getId(),
                 inventory.getShelf().getName(),
                 inventory.getItem().getId(),
