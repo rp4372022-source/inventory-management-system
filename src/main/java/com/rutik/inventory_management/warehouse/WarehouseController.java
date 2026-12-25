@@ -1,6 +1,6 @@
 package com.rutik.inventory_management.warehouse;
 
-import com.rutik.inventory_management.warehouse.dto.AddWarehouseRequest;
+import com.rutik.inventory_management.warehouse.dto.WarehouseRequest;
 import com.rutik.inventory_management.warehouse.dto.WarehouseResponse;
 
 import jakarta.validation.Valid;
@@ -23,7 +23,7 @@ class WarehouseController {
     private final WarehouseService service;
 
     @PostMapping
-    ResponseEntity<WarehouseResponse> add(@Valid @RequestBody AddWarehouseRequest request){
+    ResponseEntity<WarehouseResponse> add(@Valid @RequestBody WarehouseRequest request){
         WarehouseResponse warehouseResponse = service.add(request);
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
@@ -46,7 +46,7 @@ class WarehouseController {
     }
 
     @PutMapping("/{id}")
-    ResponseEntity<WarehouseResponse> update(@PathVariable Long id, @Valid @RequestBody AddWarehouseRequest request){
+    ResponseEntity<WarehouseResponse> update(@PathVariable Long id, @Valid @RequestBody WarehouseRequest request){
         return ResponseEntity.ok(service.update(id, request));
     }
 

@@ -3,7 +3,7 @@ package com.rutik.inventory_management.warehouse;
 import com.rutik.inventory_management.audit.EntityActionType;
 import com.rutik.inventory_management.audit.EntityAuditService;
 import com.rutik.inventory_management.audit.EntityType;
-import com.rutik.inventory_management.warehouse.dto.AddWarehouseRequest;
+import com.rutik.inventory_management.warehouse.dto.WarehouseRequest;
 import com.rutik.inventory_management.warehouse.dto.WarehouseResponse;
 import com.rutik.inventory_management.warehouse.exception.WarehouseAlreadyExistException;
 import com.rutik.inventory_management.warehouse.exception.WarehouseNotFoundException;
@@ -22,16 +22,14 @@ public class WarehouseService {
     private final EntityAuditService entityAuditService;
 
     @Transactional
-    public WarehouseResponse add(AddWarehouseRequest request) {
-        Warehouse warehouse = repo.findByNameOrCode(request.name(), request.code());
-        if( warehouse != null){
-            throw new WarehouseAlreadyExistException("Warehouse already exist with details : {"+
-                    warehouse.getId()+
-                    warehouse.getName()+
-                    warehouse.getCode()+ "}"
-            );
+    public WarehouseResponse add(WarehouseRequest request) {
+
+        if( repo.existsByNameIgnoreCaseAndCodeIgnoreCase(request.name(), request.code())){
+            throw new WarehouseAlreadyExistException("Warehouse already exist");
         }
-        warehouse = repo.save(toWarehouse(request));
+
+        Warehouse warehouse = repo.save(toWarehouse(request));
+
         entityAuditService.createSnapshot(
                 "ADMIN",
                 warehouse.getId(),
@@ -52,7 +50,7 @@ public class WarehouseService {
     }
 
     @Transactional
-    public WarehouseResponse update(Long id, AddWarehouseRequest request){
+    public WarehouseResponse update(Long id, WarehouseRequest request){
         Warehouse existingWarehouse = getEntityById(id);
 
         existingWarehouse.setName(request.name());
@@ -86,7 +84,7 @@ public class WarehouseService {
     public WarehouseResponse toWarehouseResponse(Warehouse w){
         return new WarehouseResponse(w.getId(), w.getName(), w.getCode());
     }
-    public Warehouse toWarehouse(AddWarehouseRequest request){
+    public Warehouse toWarehouse(WarehouseRequest request){
         return new Warehouse(request.name(), request.code());
     }
 

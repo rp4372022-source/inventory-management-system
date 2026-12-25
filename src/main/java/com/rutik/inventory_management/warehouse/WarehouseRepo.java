@@ -4,6 +4,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 interface WarehouseRepo extends JpaRepository<Warehouse,Long> {
 
-    Warehouse findByNameOrCode(String name, String code);
-
+    boolean existsByNameIgnoreCaseAndCodeIgnoreCase(String name, String code);
 }

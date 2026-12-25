@@ -25,7 +25,7 @@ public class ShelfService {
 
     @Transactional
     public ShelfResponse add(ShelfRequest request){
-        if(repo.existsByWarehouse_IdAndNameIgnoreCase(request.warehouseId(), request.name().strip())){
+        if(repo.existsByWarehouse_IdAndNameIgnoreCase(request.warehouseId(), request.name())){
             throw new ShelfAlreadyExistsException("Shelf already exists in warehouse with name : "+request.name());
         }
 
@@ -98,8 +98,8 @@ public class ShelfService {
     }
 
     public Shelf getEntityById(Long id) {
-        return repo.findById(id).orElseThrow(
-                () -> new ShelfNotFoundException("No shelf found with id : "+id)
+        return repo.findById(id)
+                .orElseThrow(() -> new ShelfNotFoundException("No shelf found with id : "+id)
         );
     }
 }

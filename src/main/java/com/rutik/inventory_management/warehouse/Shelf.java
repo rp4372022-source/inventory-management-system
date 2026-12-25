@@ -10,7 +10,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name="shelves")
+@Table(name="shelves",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"warehouse_id","name"})
+)
 public class Shelf {
 
     @Id

@@ -1,30 +1,32 @@
 package com.rutik.inventory_management.supplier;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 public record SupplierRequest(
-        @NotNull(message = "name cannot be null")
         @NotBlank(message = "name cannot be blank")
-        @Size(max = 150, message = "name length cannot be greater then 40")
+        @Size(max = 150, message = "name length must between 1 to 150")
         String name,
 
-        @NotNull(message = "address cannot be null")
         @NotBlank(message = "address cannot be blank")
         String address,
 
-        @NotNull(message = "contactPerson cannot be null")
         @NotBlank(message = "contactPerson cannot be blank")
         String contactPerson,
 
-        @NotNull(message = "contactNumber cannot be null")
         @NotBlank(message = "contactNumber cannot be blank")
+        @Pattern(regexp = "^[0-9]{10}$",message = "contactNumber must be 10 digits")
         String contactNumber,
 
-        @NotNull(message = "email cannot be null")
         @NotBlank(message = "email cannot be blank")
-        @Size(max = 100, message = "email length cannot be greater then 100")
+        @Email(message = "Invalid email format")
+        @Size(max = 100, message = "email length range must between 1 to 100")
         String email
 ) {
+        public SupplierRequest{
+                name = (name == null) ? null : name.strip().replaceAll("\\s+"," ");
+                address = (address == null) ? null : address.strip();
+                contactPerson = (contactPerson == null) ? null : contactPerson.strip();
+                contactNumber = (contactNumber == null) ? null : contactNumber.strip();
+                email = (email == null) ? null : email.strip().toLowerCase();
+        }
 }
