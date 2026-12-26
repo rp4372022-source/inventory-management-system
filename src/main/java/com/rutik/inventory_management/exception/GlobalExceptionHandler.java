@@ -1,6 +1,9 @@
 package com.rutik.inventory_management.exception;
 
+import com.rutik.inventory_management.audit.AuditNotFoundException;
 import com.rutik.inventory_management.inventory.exception.CapacityExceededException;
+import com.rutik.inventory_management.inventory.exception.CapacityUnderFlowException;
+import com.rutik.inventory_management.inventory.exception.InventoryException;
 import org.apache.coyote.Request;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,8 +66,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorDetails);
     }
 
-    @ExceptionHandler(CapacityExceededException.class)
-    public ResponseEntity<ErrorDetails> handleCapacityExceededException(
+    @ExceptionHandler(InventoryException.class)
+    public ResponseEntity<ErrorDetails> handleInventoryException(
+            CapacityExceededException ex,
+            WebRequest r
+    ){
+        ErrorDetails errorDetails = new ErrorDetails(
+                ex.getMessage(),
+                r.getDescription(false),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDetails);
+    }
+
+    @ExceptionHandler(AuditNotFoundException.class)
+    public ResponseEntity<ErrorDetails> handleAuditNotFoundException(
             CapacityExceededException ex,
             WebRequest r
     ){

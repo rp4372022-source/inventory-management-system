@@ -19,7 +19,7 @@ public class CategoryService {
 
     @Transactional
     public CategoryResponse add(CategoryRequest request){
-        String categoryName = request.categoryName().toLowerCase().strip();
+        String categoryName = request.name().toLowerCase().strip();
         if(repo.existsByName(categoryName)){
             throw new CategoryAlreadyExistsException("Category already exist with name : "+categoryName);
         }
@@ -49,7 +49,7 @@ public class CategoryService {
     public CategoryResponse update(Long id, CategoryRequest request){
 
         Category category = getEntityById(id);
-        String categoryName = request.categoryName().toLowerCase().strip();
+        String categoryName = request.name().toLowerCase().strip();
         if(category.getName().equals(categoryName)){
             return new CategoryResponse(category.getId(), category.getName());
         }
