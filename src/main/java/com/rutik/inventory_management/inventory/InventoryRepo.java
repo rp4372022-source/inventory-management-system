@@ -36,4 +36,6 @@ interface InventoryRepo extends JpaRepository<Inventory, Long> {
     Optional<Inventory> findById(Long id);
 
     boolean existsByItem_IdAndShelf_Id(Long itemId, Long shelfId);
+
+    List<Inventory> findAllByItemId(Long itemId);
 }

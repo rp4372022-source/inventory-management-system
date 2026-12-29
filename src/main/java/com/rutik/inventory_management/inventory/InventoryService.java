@@ -14,6 +14,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @Service
 @Transactional(readOnly = true)
@@ -174,5 +176,10 @@ public class InventoryService {
                 .stream()
                 .mapToLong(Inventory::getQuantity)
                 .sum();
+    }
+
+    // for item service
+    public List<Inventory> getEntityByItemId(Long itemId){
+        return repo.findAllByItemId(itemId);
     }
 }
