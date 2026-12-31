@@ -5,5 +5,6 @@ public enum EntityType {
     SHELF,
     WAREHOUSE,
     SUPPLIER,
+    SUB_CATEGORY,
     CATEGORY
 }
