@@ -83,8 +83,8 @@ public class WarehouseService {
                 w.getId(),
                 w.getName(),
                 w.getCode(),
-                w.getCategory().getId(),
-                w.getCategory().getName()
+                w.getCategory() == null ? null : w.getCategory().getId(),
+                w.getCategory() == null ? null : w.getCategory().getName()
         );
     }
 
