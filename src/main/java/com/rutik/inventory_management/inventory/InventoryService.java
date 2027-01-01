@@ -25,28 +25,15 @@ public class InventoryService {
     private final ShelfService shelfService;
     private final InventoryAuditService inventoryAuditService;
 
-    @Transactional //ensures all or nothing, something goes wrong entire transaction get roll back
+    @Transactional
     public InventoryResponse add(InventoryRequest request) {
-
-        if(repo.existsByItem_IdAndShelf_Id(request.itemId(), request.shelfId())){
-            throw new InventoryAlreadyExistsException("Inventory found with shelf id :"+request.shelfId()+", Item id :"+request.itemId());
-        }
-
+        ensureInventoryNotExists(request);
         Item item = itemService.getEntityById(request.itemId());
         Shelf shelf = shelfService.getEntityById(request.shelfId());
-
-        long acquiredSpaceOnCurrentShelf = getAcquiredSpaceOnShelf(shelf.getId());
-
-        if(acquiredSpaceOnCurrentShelf + request.itemQuantity() > shelf.getMaxCapacity()){
-            throw new CapacityExceededException("Not enough space for new quantity");
-        }
+        ensureShelfHasEnoughSpace(request, shelf);
 
         Inventory inventory = repo.save(
-                new Inventory(
-                    shelf,
-                    item,
-                    request.itemQuantity()
-                )
+                new Inventory(shelf, item, request.itemQuantity())
         );
 
         inventoryAuditService.createSnapshot(
@@ -181,5 +168,21 @@ public class InventoryService {
     // for item service
     public List<Inventory> getEntityByItemId(Long itemId){
         return repo.findAllByItemId(itemId);
+    }
+
+    private void ensureInventoryNotExists(InventoryRequest request){
+        if(repo.existsByItem_IdAndShelf_Id(request.itemId(), request.shelfId())){
+            throw new InventoryAlreadyExistsException("Inventory found with shelf id :"+request.shelfId()+", Item id :"+request.itemId());
+        }
+    }
+
+    private void ensureShelfHasEnoughSpace(InventoryRequest request, Shelf shelf){
+        long shelfCapacity = shelf.getMaxCapacity();
+        long currentQuantityOnShelf = getAcquiredSpaceOnShelf(shelf.getId());
+        long newRequestedQuantity = request.itemQuantity();
+
+        if(currentQuantityOnShelf + newRequestedQuantity > shelfCapacity){
+            throw new CapacityExceededException("Not have enough space for new quantity");
+        }
     }
 }
