@@ -1,6 +1,7 @@
 package com.rutik.inventory_management.inventory;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -40,12 +41,22 @@ public class InventoryController {
     }
 
     @PutMapping("/addstock/{id}")
-    ResponseEntity<InventoryResponse> addStock(@PathVariable Long id, @Positive Long newQuantity){
+    ResponseEntity<InventoryResponse> addStock(
+            @PathVariable Long id,
+            @NotNull(message = "Quantity is required")
+            @Positive(message = "Quantity must be greater than zero")
+            Long newQuantity
+    ){
         return ResponseEntity.ok(inventoryService.addStock(id, newQuantity));
     }
 
     @PutMapping("/removestock/{id}")
-    ResponseEntity<InventoryResponse> removeStock(@PathVariable Long id, @Positive Long newQuantity){
+    ResponseEntity<InventoryResponse> removeStock(
+            @PathVariable Long id,
+            @NotNull(message = "Quantity is required")
+            @Positive(message = "Quantity must be greater than zero")
+            Long newQuantity
+    ){
         return ResponseEntity.ok(inventoryService.removeStock(id, newQuantity));
     }
 

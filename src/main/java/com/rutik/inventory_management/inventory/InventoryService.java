@@ -30,7 +30,7 @@ public class InventoryService {
         ensureInventoryNotExists(request);
         Item item = itemService.getEntityById(request.itemId());
         Shelf shelf = shelfService.getEntityById(request.shelfId());
-        ensureShelfHasEnoughSpace(request, shelf);
+        ensureShelfHasEnoughSpace(request.itemQuantity(), shelf);
 
         Inventory inventory = repo.save(
                 new Inventory(shelf, item, request.itemQuantity())
@@ -57,25 +57,18 @@ public class InventoryService {
     @Transactional
     public InventoryResponse addStock(Long id,Long newQuantity){
         Inventory inventory = getEntityById(id);
-        // fetch the current quantity on the shelf on which item is currently sitting
-        long oldQuantity = getAcquiredSpaceOnShelf(inventory.getShelf().getId());
 
-        //check if capacity exceeds
-        if(oldQuantity + newQuantity > inventory.getShelf().getMaxCapacity()){
-            throw new CapacityExceededException("Not enough space for new quantity");
-        }
-        // if new stock fits in capacity then update item quantity -> on inventory + newly requested
-        long oldItemQuantity = inventory.getQuantity();
-        long newItemQuantity = oldItemQuantity+newQuantity;
-        inventory.setQuantity(newItemQuantity); //dirty checking auto saves it
+        ensureShelfHasEnoughSpace(newQuantity, inventory.getShelf());
+        long oldInventoryQuantity = inventory.getQuantity();
+        addNewQuantityToInventory(newQuantity, inventory);
 
         inventoryAuditService.createSnapshot(
                 new InventoryAuditRequest(
                         "ADMIN",
                         inventory,
                         AuditActionType.STOCK_ADDED,
-                        oldItemQuantity,
-                        newItemQuantity
+                        oldInventoryQuantity,
+                        newQuantity
                 )
         );
 
@@ -86,21 +79,17 @@ public class InventoryService {
     public InventoryResponse removeStock(Long id,Long removingQuantity){
         Inventory inventory = getEntityById(id);
 
-        // if new stock fits in capacity then update item quantity -> on inventory + newly requested
-        long oldItemQuantity = inventory.getQuantity();
-        long newItemQuantity = oldItemQuantity-removingQuantity;
-        if(newItemQuantity < 0){
-            throw new CapacityUnderFlowException("quantity cannot be less than zero");
-        }
-        inventory.setQuantity(newItemQuantity); //dirty checking auto saves it
+        ensureStockDoesNotGoNegative(removingQuantity, inventory);
+        long oldQuantity = inventory.getQuantity();
+        inventory.setQuantity( oldQuantity - removingQuantity);
 
         inventoryAuditService.createSnapshot(
                 new InventoryAuditRequest(
                         "ADMIN",
                         inventory,
                         AuditActionType.STOCK_REMOVED,
-                        oldItemQuantity,
-                        newItemQuantity
+                        oldQuantity,
+                        oldQuantity - removingQuantity
                 )
         );
 
@@ -109,12 +98,8 @@ public class InventoryService {
 
     @Transactional
     public void delete(Long id){
-        //for delete the stock must be zero
-
         Inventory inventory = getEntityById(id);
-        if(inventory.getQuantity() > 0){
-            throw new StockExistsException("Stock still present : "+inventory.getQuantity());
-        }
+        ensureInventoryQuantityIsEqualToZero(inventory);
 
         inventoryAuditService.createSnapshot(
                 new InventoryAuditRequest(
@@ -157,17 +142,12 @@ public class InventoryService {
                 .orElseThrow( () -> new InventoryNotFoundException("No inventory found with id"+id)
         );
     }
-    //do we need transactional here?
+
     private long getAcquiredSpaceOnShelf(Long id){
         return repo.findByShelf_Id(id)
                 .stream()
                 .mapToLong(Inventory::getQuantity)
                 .sum();
-    }
-
-    // for item service
-    public List<Inventory> getEntityByItemId(Long itemId){
-        return repo.findAllByItemId(itemId);
     }
 
     private void ensureInventoryNotExists(InventoryRequest request){
@@ -176,13 +156,30 @@ public class InventoryService {
         }
     }
 
-    private void ensureShelfHasEnoughSpace(InventoryRequest request, Shelf shelf){
+    private void ensureShelfHasEnoughSpace(long newQuantity, Shelf shelf){
         long shelfCapacity = shelf.getMaxCapacity();
         long currentQuantityOnShelf = getAcquiredSpaceOnShelf(shelf.getId());
-        long newRequestedQuantity = request.itemQuantity();
 
-        if(currentQuantityOnShelf + newRequestedQuantity > shelfCapacity){
+        if(currentQuantityOnShelf + newQuantity > shelfCapacity){
             throw new CapacityExceededException("Not have enough space for new quantity");
+        }
+    }
+
+    private void addNewQuantityToInventory(long newQuantity, Inventory inventory){
+        inventory.setQuantity(
+                inventory.getQuantity() + newQuantity
+        );
+    }
+
+    private void ensureStockDoesNotGoNegative(long removingQuantity, Inventory inventory){
+        if(inventory.getQuantity() - removingQuantity < 0){
+            throw new CapacityUnderFlowException("quantity cannot be less than zero");
+        }
+    }
+
+    private void ensureInventoryQuantityIsEqualToZero(Inventory inventory){
+        if(inventory.getQuantity() > 0){
+            throw new StockExistsException("Stock still present : "+inventory.getQuantity());
         }
     }
 }
