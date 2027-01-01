@@ -3,6 +3,8 @@ package com.rutik.inventory_management.warehouse;
 import com.rutik.inventory_management.audit.EntityActionType;
 import com.rutik.inventory_management.audit.EntityAuditService;
 import com.rutik.inventory_management.audit.EntityType;
+import com.rutik.inventory_management.category.Category;
+import com.rutik.inventory_management.category.CategoryService;
 import com.rutik.inventory_management.warehouse.dto.WarehouseRequest;
 import com.rutik.inventory_management.warehouse.dto.WarehouseResponse;
 import com.rutik.inventory_management.warehouse.exception.WarehouseAlreadyExistException;
@@ -20,15 +22,14 @@ public class WarehouseService {
 
     private final WarehouseRepo repo;
     private final EntityAuditService entityAuditService;
+    private final CategoryService categoryService;
 
     @Transactional
     public WarehouseResponse add(WarehouseRequest request) {
+        ensureWarehouseNotExists(request);
 
-        if( repo.existsByNameIgnoreCaseAndCodeIgnoreCase(request.name(), request.code())){
-            throw new WarehouseAlreadyExistException("Warehouse already exist");
-        }
-
-        Warehouse warehouse = repo.save(toWarehouse(request));
+        Category category = categoryService.getEntityById(request.categoryId());
+        Warehouse warehouse = repo.save(toWarehouse(request, category));
 
         entityAuditService.createSnapshot(
                 "ADMIN",
@@ -50,27 +51,24 @@ public class WarehouseService {
     }
 
     @Transactional
-    public WarehouseResponse update(Long id, WarehouseRequest request){
+    public WarehouseResponse updateName(Long id, String name){
         Warehouse existingWarehouse = getEntityById(id);
 
-        existingWarehouse.setName(request.name());
-        existingWarehouse.setCode(request.code());
+        existingWarehouse.setName(name);
 
         entityAuditService.createSnapshot(
-                "ADMIN"
-                ,existingWarehouse.getId(),
+                "ADMIN",
+                existingWarehouse.getId(),
                 EntityType.WAREHOUSE,
-                EntityActionType.UPDATE);
+                EntityActionType.UPDATE_NAME);
 
         return toWarehouseResponse(existingWarehouse);
     }
 
     @Transactional
     public void delete(Long id){
-        Warehouse warehouse = repo.findById(id)
-                .orElseThrow(() -> new WarehouseNotFoundException("No warehouse found with id : "+id));
-
-        repo.deleteById(id);
+        Warehouse warehouse = getEntityById(id);
+        repo.delete(warehouse);
 
         entityAuditService.createSnapshot(
                 "ADMIN",
@@ -80,16 +78,32 @@ public class WarehouseService {
         );
     }
 
-    //helper methods
     public WarehouseResponse toWarehouseResponse(Warehouse w){
-        return new WarehouseResponse(w.getId(), w.getName(), w.getCode());
+        return new WarehouseResponse(
+                w.getId(),
+                w.getName(),
+                w.getCode(),
+                w.getCategory().getId(),
+                w.getCategory().getName()
+        );
     }
-    public Warehouse toWarehouse(WarehouseRequest request){
-        return new Warehouse(request.name(), request.code());
+
+    public Warehouse toWarehouse(WarehouseRequest request, Category category){
+        return Warehouse.builder()
+                .name(request.name())
+                .code(request.code())
+                .category(category)
+                .build();
     }
 
     public Warehouse getEntityById(Long id) {
         return repo.findById(id)
-                .orElseThrow( () ->  new WarehouseNotFoundException("No warehouse found with id : "+id));
+                .orElseThrow(() -> new WarehouseNotFoundException("No warehouse found with id : "+id));
+    }
+
+    private void ensureWarehouseNotExists(WarehouseRequest request){
+        if( repo.existsByNameIgnoreCaseAndCodeIgnoreCase(request.name(), request.code())){
+            throw new WarehouseAlreadyExistException("Warehouse already exist");
+        }
     }
 }
