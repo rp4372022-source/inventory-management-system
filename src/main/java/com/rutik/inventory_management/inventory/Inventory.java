@@ -22,9 +22,9 @@ public class Inventory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id; //helps jpa to differentiate btn null and 0
+    private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY,optional = false) //optional - validation rule stating this Item must always have a Shelf
+    @ManyToOne(fetch = FetchType.LAZY,optional = false)
     @JoinColumn(name="shelf_id",nullable = false)
     private Shelf shelf;
 
@@ -36,7 +36,6 @@ public class Inventory {
     @PositiveOrZero
     private Long quantity;
 
-    //to store inv in db
     public Inventory(Shelf shelf, Item item, Long quantity) {
         this.shelf = shelf;
         this.item = item;

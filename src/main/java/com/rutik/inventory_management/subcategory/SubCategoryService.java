@@ -67,7 +67,7 @@ public class SubCategoryService {
                 "ADMIN",
                 subCategory.getId(),
                 EntityType.SUB_CATEGORY,
-                EntityActionType.NAME_UPDATE
+                EntityActionType.UPDATE_NAME
         );
 
         return toSubCategoryResponse(subCategory);

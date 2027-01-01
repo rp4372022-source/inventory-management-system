@@ -3,18 +3,20 @@ package com.rutik.inventory_management.inventory;
 import com.rutik.inventory_management.audit.AuditActionType;
 import com.rutik.inventory_management.audit.InventoryAuditRequest;
 import com.rutik.inventory_management.audit.InventoryAuditService;
+import com.rutik.inventory_management.category.Category;
 import com.rutik.inventory_management.inventory.exception.*;
 import com.rutik.inventory_management.item.Item;
 import com.rutik.inventory_management.item.ItemService;
+import com.rutik.inventory_management.subcategory.SubCategory;
+import com.rutik.inventory_management.supplier.Supplier;
 import com.rutik.inventory_management.warehouse.Shelf;
 import com.rutik.inventory_management.warehouse.ShelfService;
+import com.rutik.inventory_management.warehouse.Warehouse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @RequiredArgsConstructor
 @Service
@@ -119,22 +121,31 @@ public class InventoryService {
     }
 
     private InventoryResponse toInventoryResponse(Inventory inventory){
-        return new InventoryResponse(
-                inventory.getId(),
-                inventory.getShelf().getWarehouse().getId(),
-                inventory.getShelf().getWarehouse().getName(),
-                inventory.getShelf().getWarehouse().getCode(),
-                inventory.getShelf().getId(),
-                inventory.getShelf().getName(),
-                inventory.getItem().getId(),
-                inventory.getItem().getSku(),
-                inventory.getItem().getName(),
-                inventory.getQuantity(),
-                inventory.getItem().getSubCategory().getId(),
-                inventory.getItem().getSubCategory().getName(),
-                inventory.getItem().getSupplier().getId(),
-                inventory.getItem().getSupplier().getName()
-        );
+        var subCategory = extractSubCategory(inventory);
+        var category = extractCategory(inventory);
+        var supplier = extractSupplier(inventory);
+        var item = extractItem(inventory);
+        var warehouse = extractWarehouse(inventory);
+        var shelf = extractShelf(inventory);
+
+        return InventoryResponse.builder()
+                .inventoryId(inventory.getId())
+                .warehouseId(warehouse.getId())
+                .warehouseName(warehouse.getName())
+                .warehouseCode(warehouse.getCode())
+                .shelfId(shelf.getId())
+                .shelfName(shelf.getName())
+                .itemId(item.getId())
+                .sku(item.getSku())
+                .itemName(item.getName())
+                .itemQuantity(inventory.getQuantity())
+                .subCategoryId(subCategory == null ? null : subCategory.getId())
+                .subCategoryName(subCategory == null ? null : subCategory.getName())
+                .categoryId(category == null ? null : category.getId())
+                .categoryName(category == null ? null : category.getName())
+                .supplierId(supplier.getId())
+                .supplierName(supplier.getName())
+                .build();
     }
 
     public Inventory getEntityById(Long id){
@@ -181,5 +192,25 @@ public class InventoryService {
         if(inventory.getQuantity() > 0){
             throw new StockExistsException("Stock still present : "+inventory.getQuantity());
         }
+    }
+
+    private Item extractItem(Inventory inventory){
+        return inventory.getItem();
+    }
+    private Shelf extractShelf(Inventory inventory){
+        return inventory.getShelf();
+    }
+    private Warehouse extractWarehouse(Inventory inventory){
+        return inventory.getShelf().getWarehouse();
+    }
+    private Supplier extractSupplier(Inventory inventory){
+        return inventory.getItem().getSupplier();
+    }
+    private SubCategory extractSubCategory(Inventory inventory){
+        return inventory.getItem().getSubCategory();
+    }
+    private Category extractCategory(Inventory inventory){
+        return inventory.getShelf().getWarehouse().getCategory();
+
     }
 }

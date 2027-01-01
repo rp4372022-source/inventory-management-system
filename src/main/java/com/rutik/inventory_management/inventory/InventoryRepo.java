@@ -16,9 +16,10 @@ interface InventoryRepo extends JpaRepository<Inventory, Long> {
             attributePaths = {
                     "shelf",
                     "shelf.warehouse",
+                    "shelf.warehouse.category",
                     "item",
                     "item.supplier",
-                    "item.category"
+                    "item.subCategory"
             }
     )
     Page<Inventory> findAll(Pageable pageable);
@@ -28,9 +29,10 @@ interface InventoryRepo extends JpaRepository<Inventory, Long> {
             attributePaths = {
                     "shelf",
                     "shelf.warehouse",
+                    "shelf.warehouse.category",
                     "item",
                     "item.supplier",
-                    "item.category"
+                    "item.subCategory"
             }
     )
     Optional<Inventory> findById(Long id);
