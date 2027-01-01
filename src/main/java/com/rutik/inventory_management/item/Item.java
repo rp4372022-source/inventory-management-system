@@ -1,15 +1,12 @@
 package com.rutik.inventory_management.item;
 
+import com.rutik.inventory_management.subcategory.SubCategory;
 import com.rutik.inventory_management.supplier.Supplier;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import com.rutik.inventory_management.category.Category;
-
 import java.math.BigDecimal;
-//@Data //don't user it, causes issues with JPA
 
 @Getter
 @Setter
@@ -25,8 +22,8 @@ public class Item {
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id", nullable = false)
-    private Category category;
+    @JoinColumn(name = "sub_category_id", nullable = false)
+    private SubCategory subCategory;
 
     @Column(nullable = false, precision = 10, scale = 2) //precision -> total digits , scale -> decimals
     private BigDecimal price;
@@ -39,9 +36,9 @@ public class Item {
     private Supplier supplier;
 
     // constructor for saving items to db
-    public Item(String name, Category category, BigDecimal price, String sku, Supplier supplier) {
+    public Item(String name, SubCategory subCategory, BigDecimal price, String sku, Supplier supplier) {
         this.name = name;
-        this.category = category;
+        this.subCategory = subCategory;
         this.price = price;
         this.sku = sku;
         this.supplier = supplier;

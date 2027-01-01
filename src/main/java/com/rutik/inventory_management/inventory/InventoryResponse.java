@@ -11,8 +11,8 @@ public record InventoryResponse(
         String sku,
         String itemName,
         Long itemQuantity,
-        Long categoryId,
-        String categoryName,
+        Long subCategoryId,
+        String subCategoryName,
         Long supplierId,
         String supplierName
 

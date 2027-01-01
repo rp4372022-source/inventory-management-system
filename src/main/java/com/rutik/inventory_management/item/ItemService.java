@@ -3,10 +3,11 @@ package com.rutik.inventory_management.item;
 import com.rutik.inventory_management.audit.EntityActionType;
 import com.rutik.inventory_management.audit.EntityAuditService;
 import com.rutik.inventory_management.audit.EntityType;
-import com.rutik.inventory_management.category.Category;
 import com.rutik.inventory_management.category.CategoryService;
 import com.rutik.inventory_management.item.exception.ItemAlreadyExistsException;
 import com.rutik.inventory_management.item.exception.ItemNotFoundException;
+import com.rutik.inventory_management.subcategory.SubCategory;
+import com.rutik.inventory_management.subcategory.SubCategoryService;
 import com.rutik.inventory_management.supplier.Supplier;
 import com.rutik.inventory_management.supplier.SupplierService;
 import lombok.RequiredArgsConstructor;
@@ -21,20 +22,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class ItemService {
 
     private final ItemRepo repo;
-    private final CategoryService categoryService;
+    private final SubCategoryService subCategoryService;
     private final SupplierService supplierService;
     private final EntityAuditService entityAuditService;
 
     @Transactional
     public ItemResponse add(ItemRequest request) {
-        if (repo.existsBySku(request.sku())) {
-            throw new ItemAlreadyExistsException("Item found with same sku :" + request.sku());
-        }
+        ensureItemNotExistBySku(request.sku());
 
-        Category category = categoryService.getEntityById(request.categoryId());
+        SubCategory subCategory = subCategoryService.getEntityById(request.subCategoryId());
         Supplier supplier = supplierService.getEntityById(request.supplierId());
 
-        Item item = repo.save(toItem(request, category, supplier));
+        Item item = repo.save(toItem(request, subCategory, supplier));
 
         entityAuditService.createSnapshot(
                 "ADMIN",
@@ -56,16 +55,13 @@ public class ItemService {
 
     @Transactional
     public ItemResponse update(Long id, ItemRequest itemReq) {
-        //fetch existing item
         Item existingItem = getEntityById(id);
 
-        //updating parameters
         existingItem.setName(itemReq.name());
-        existingItem.setCategory(categoryService.getEntityById(itemReq.categoryId()));
+        existingItem.setSubCategory(subCategoryService.getEntityById(itemReq.subCategoryId()));
         existingItem.setPrice(itemReq.price());
         existingItem.setSupplier(supplierService.getEntityById(itemReq.supplierId()));
 
-        //creating snapshot and returning item response
         entityAuditService.createSnapshot(
                 "ADMIN",
                 existingItem.getId(),
@@ -73,7 +69,6 @@ public class ItemService {
                 EntityActionType.UPDATE);
 
         return toItemResponse(existingItem);
-        //no need for repo.save() , hibernate handles via dirty checking (only when @Transactional is there)
     }
 
     @Transactional
@@ -89,10 +84,10 @@ public class ItemService {
     }
 
     // helper method to convert item req to item
-    public Item toItem(ItemRequest request, Category category, Supplier supplier) {
+    public Item toItem(ItemRequest request, SubCategory subCategory, Supplier supplier) {
         return new Item(
                 request.name(),
-                category,
+                subCategory,
                 request.price(),
                 request.sku(),
                 supplier
@@ -105,8 +100,8 @@ public class ItemService {
         return new ItemResponse(
                 item.getId(),
                 item.getName(),
-                item.getCategory().getId(),
-                item.getCategory().getName(),
+                item.getSubCategory() == null ? null : item.getSubCategory().getId(),
+                item.getSubCategory() == null ? null : item.getSubCategory().getName(),
                 item.getPrice(),
                 item.getSku(),
                 item.getSupplier().getId(),
@@ -118,5 +113,11 @@ public class ItemService {
     public Item getEntityById(Long id) {
         return repo.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("No item found with id : " + id));
+    }
+
+    private void ensureItemNotExistBySku(String sku){
+        if (repo.existsBySku(sku)) {
+            throw new ItemAlreadyExistsException("Item found with same sku :" + sku);
+        }
     }
 }
