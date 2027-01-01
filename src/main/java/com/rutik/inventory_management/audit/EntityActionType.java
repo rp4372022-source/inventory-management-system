@@ -4,5 +4,5 @@ public enum EntityActionType {
     CREATE,
     UPDATE,
     NAME_UPDATE,
-    DELETE
+    UPDATE_NAME, DELETE
 }

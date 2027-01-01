@@ -4,14 +4,14 @@ import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
-public record ItemRequest( //request by user
+public record ItemRequest(
     @NotBlank(message = "Item name cannot be blank")
     @Size(max = 40, message = "name length must between 1 to 40")
     String name,
 
-    @NotNull(message = "category id required")
-    @Positive(message = "category id must be positive")
-    Long categoryId,
+    @NotNull(message = "sub category id required")
+    @Positive(message = "sub category id must be positive")
+    Long subCategoryId,
 
     @NotNull(message = "price required")
     @PositiveOrZero(message = "price cannot be negative")

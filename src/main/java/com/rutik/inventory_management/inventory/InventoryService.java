@@ -130,8 +130,8 @@ public class InventoryService {
                 inventory.getItem().getSku(),
                 inventory.getItem().getName(),
                 inventory.getQuantity(),
-                inventory.getItem().getCategory().getId(),
-                inventory.getItem().getCategory().getName(),
+                inventory.getItem().getSubCategory().getId(),
+                inventory.getItem().getSubCategory().getName(),
                 inventory.getItem().getSupplier().getId(),
                 inventory.getItem().getSupplier().getName()
         );
