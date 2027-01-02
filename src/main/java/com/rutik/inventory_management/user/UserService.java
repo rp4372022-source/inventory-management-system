@@ -3,6 +3,7 @@ package com.rutik.inventory_management.user;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,12 +13,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepo repo;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public UserResponse add(AddUserRequest request){
         ensureUserNotExist(request);
 
         User user = toUser(request);
+        hashPassword(user);
         user = repo.save(user);
         return toUserResponse(user);
     }
@@ -72,5 +75,7 @@ public class UserService {
         }
     }
 
-
+    private void hashPassword(User user){
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+    }
 }
