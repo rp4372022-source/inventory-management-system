@@ -5,7 +5,11 @@
 
 -- Users
 INSERT IGNORE INTO users(id, name, email, password, role, created_at) VALUES
-(1, 'admin', 'admin@gmail.com', '$2a$12$bb7QvULKyJVNffXVZY7ndOIMLSuiQvjcI6VP0cJKBTNOab1wf40OC', 'ADMIN', NOW());
+(1, 'owner', 'owner@gmail.com', '$2a$12$bb7QvULKyJVNffXVZY7ndOIMLSuiQvjcI6VP0cJKBTNOab1wf40OC', 'OWNER', NOW()),
+(2, 'admin', 'admin@gmail.com', '$2a$12$bb7QvULKyJVNffXVZY7ndOIMLSuiQvjcI6VP0cJKBTNOab1wf40OC', 'ADMIN', NOW()),
+(3, 'system_admin', 'systemadmin@gmail.com', '$2a$12$bb7QvULKyJVNffXVZY7ndOIMLSuiQvjcI6VP0cJKBTNOab1wf40OC', 'SYSTEM_ADMIN', NOW()),
+(4, 'warehouse_manager', 'warehousemanager@gmail.com', '$2a$12$bb7QvULKyJVNffXVZY7ndOIMLSuiQvjcI6VP0cJKBTNOab1wf40OC', 'WAREHOUSE_MANAGER', NOW()),
+(5, 'worker', 'worker@gmail.com', '$2a$12$bb7QvULKyJVNffXVZY7ndOIMLSuiQvjcI6VP0cJKBTNOab1wf40OC', 'WORKER', NOW());
 
 -- Suppliers (Matches Supplier.java -> @Table(name = "suppliers"))
 INSERT IGNORE INTO suppliers (id, name, address, contact_person, contact_number, email) VALUES
