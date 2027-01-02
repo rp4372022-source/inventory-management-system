@@ -78,4 +78,9 @@ public class UserService {
     private void hashPassword(User user){
         user.setPassword(passwordEncoder.encode(user.getPassword()));
     }
+
+    public User getEntityByEmail(String email) {
+        return repo.findByEmail(email)
+                .orElseThrow( () -> new UserNotFoundException("No user found with email: "+email));
+    }
 }
