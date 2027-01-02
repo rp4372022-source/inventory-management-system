@@ -61,11 +61,11 @@ public class UserService {
                 .build();
     }
 
-    private UserResponse toUserResponse(User user){
+    public UserResponse toUserResponse(User user){
         return UserResponse.builder()
                 .userId(user.getId())
                 .name(user.getName())
-                .token("token")
+//                .token(token)
                 .build();
     }
 

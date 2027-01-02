@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -22,6 +23,7 @@ public class UserController {
     private final UserService service;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     ResponseEntity<UserResponse> add(@Valid @RequestBody AddUserRequest request){
         UserResponse response = service.add(request);
 

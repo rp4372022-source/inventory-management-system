@@ -3,6 +3,10 @@
 -- 1. PARENT TABLES (No Foreign Keys)
 -- ==========================================
 
+-- Users
+INSERT IGNORE INTO users(id, name, email, password, role, created_at) VALUES
+(1, 'admin', 'admin@gmail.com', '$2a$12$bb7QvULKyJVNffXVZY7ndOIMLSuiQvjcI6VP0cJKBTNOab1wf40OC', 'ADMIN', NOW());
+
 -- Suppliers (Matches Supplier.java -> @Table(name = "suppliers"))
 INSERT IGNORE INTO suppliers (id, name, address, contact_person, contact_number, email) VALUES
 (1, 'Apex Semiconductor & Tech', 'Plot 42, MIDC Electronic Zone, Navi Mumbai, Maharashtra', 'Rohan Deshmukh', '+91-9820112233', 'rohan.d@apextech.in'),

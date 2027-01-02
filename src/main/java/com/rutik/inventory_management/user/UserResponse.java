@@ -4,8 +4,7 @@ import lombok.Builder;
 
 public record UserResponse(
         Long userId,
-        String name,
-        String token
+        String name
 ) {
     @Builder
     public UserResponse{}
