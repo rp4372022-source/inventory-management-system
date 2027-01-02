@@ -1,11 +1,16 @@
 package com.rutik.inventory_management.user;
 
+import com.rutik.inventory_management.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -16,10 +21,10 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public UserResponse add(AddUserRequest request){
+    public UserResponse add(UserRequest request){
+        ensureCanCreateUser(request);
         ensureUserNotExist(request);
-
-        User user = toUser(request);
+        var user = toUser(request);
         hashPassword(user);
         user = repo.save(user);
         return toUserResponse(user);
@@ -31,7 +36,9 @@ public class UserService {
     }
 
     public UserResponse get(Long id) {
-        return  toUserResponse(getEntityById(id));
+        User user = getEntityById(id);
+        ensureCanGetUser(user);
+        return toUserResponse(user);
     }
 
     public Page<UserResponse> getAll(Pageable pageable){
@@ -42,6 +49,7 @@ public class UserService {
     @Transactional
     public UserResponse changeRole(Long id, Role newRole){
         User user = getEntityById(id);
+        ensureCanChangeRole(user, newRole);
         user.setRole(newRole);
         return toUserResponse(user);
     }
@@ -49,10 +57,11 @@ public class UserService {
     @Transactional
     public void delete(Long id){
         User user = getEntityById(id);
+        ensureCanDeleteThisUser(user);
         repo.delete(user);
     }
 
-    private User toUser(AddUserRequest request){
+    private User toUser(UserRequest request){
         return User.builder()
                 .name(request.name())
                 .email(request.email())
@@ -65,11 +74,13 @@ public class UserService {
         return UserResponse.builder()
                 .userId(user.getId())
                 .name(user.getName())
-//                .token(token)
+                .email(user.getEmail())
+                .role(user.getRole())
+                .createdAt(user.getCreatedAt())
                 .build();
     }
 
-    private void ensureUserNotExist(AddUserRequest request){
+    private void ensureUserNotExist(UserRequest request){
         if(repo.existsByEmail(request.email())){
             throw new UserAlreadyExistException("User Exists with sane email");
         }
@@ -82,5 +93,40 @@ public class UserService {
     public User getEntityByEmail(String email) {
         return repo.findByEmail(email)
                 .orElseThrow( () -> new UserNotFoundException("No user found with email: "+email));
+    }
+
+    private void ensureCanCreateUser(UserRequest request){
+        switch (request.role()){
+            case ADMIN,SYSTEM_ADMIN -> ensureHasAnyRole(Set.of(Role.OWNER));
+            case WAREHOUSE_MANAGER -> ensureHasAnyRole(Set.of(Role.ADMIN ,Role.SYSTEM_ADMIN, Role.OWNER));
+            case WORKER -> ensureHasAnyRole(Set.of(Role.ADMIN ,Role.SYSTEM_ADMIN, Role.WAREHOUSE_MANAGER, Role.OWNER));
+        }
+    }
+    private void ensureCanGetUser(User user){
+        switch (user.getRole()){
+            case ADMIN,SYSTEM_ADMIN -> ensureHasAnyRole(Set.of(Role.OWNER));
+            case WAREHOUSE_MANAGER -> ensureHasAnyRole(Set.of(Role.ADMIN ,Role.SYSTEM_ADMIN, Role.OWNER));
+            case WORKER -> ensureHasAnyRole(Set.of(Role.ADMIN ,Role.SYSTEM_ADMIN, Role.WAREHOUSE_MANAGER, Role.OWNER));
+        }
+    }
+    private void ensureCanChangeRole(User user, Role newRole){
+        switch (newRole){
+            case ADMIN,SYSTEM_ADMIN -> ensureHasAnyRole(Set.of(Role.OWNER));
+            case WAREHOUSE_MANAGER -> ensureHasAnyRole(Set.of(Role.ADMIN ,Role.SYSTEM_ADMIN, Role.OWNER));
+            case WORKER -> ensureHasAnyRole(Set.of(Role.ADMIN ,Role.SYSTEM_ADMIN, Role.OWNER));
+        }
+    }
+    private void ensureCanDeleteThisUser(User user){
+        switch (user.getRole()){
+            case ADMIN,SYSTEM_ADMIN -> ensureHasAnyRole(Set.of(Role.OWNER));
+            case WAREHOUSE_MANAGER -> ensureHasAnyRole(Set.of(Role.ADMIN ,Role.SYSTEM_ADMIN, Role.OWNER));
+            case WORKER -> ensureHasAnyRole(Set.of(Role.ADMIN ,Role.SYSTEM_ADMIN, Role.WAREHOUSE_MANAGER, Role.OWNER));
+        }
+    }
+    private void ensureHasAnyRole(Set<Role> allowedRoles){
+        Role currentUserRole = ((CustomUserDetails)SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUser().getRole();
+        if(!allowedRoles.contains(currentUserRole)){
+            throw new AccessDeniedException("You dont have permission with this role");
+        }
     }
 }
