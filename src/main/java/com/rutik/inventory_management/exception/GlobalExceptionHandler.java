@@ -112,27 +112,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(errorDetails);
     }
 
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorDetails> handleNoResourceFoundException(
-            NoResourceFoundException ex,
-            WebRequest r
-    ){
-        logger.warn("Resource not found :{}",ex.getMessage());
-        ErrorDetails errorDetails = new ErrorDetails(
-                ex.getMessage(),
-                r.getDescription(false),
-                LocalDateTime.now()
-        );
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorDetails);
-    }
-
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorDetails> handleDataIntegrityViolationException(
             DataIntegrityViolationException ex,
             WebRequest r
     ){
-        logger.warn("Resource not found :{}",ex.getMessage());
+        logger.warn("Resource conflict :{}",ex.getMessage());
         ErrorDetails errorDetails = new ErrorDetails(
                 ex.getMessage(),
                 r.getDescription(false),
